@@ -135,7 +135,6 @@ demo_annotate <- udpipe_annotate(english_ewt, x = demo$text, doc_id = demo$doc_i
 cat(demo_annotate$conllu)
 
 demo_pos <- demo_annotate |>
-  as.data.frame() |>
   as_tibble()
 
 demo_pos |>
@@ -173,7 +172,6 @@ annotation <- udpipe_annotate(
   doc_id = chapters$chapter,
   parser = "none"
 ) |>
-  as.data.frame() |>
   as_tibble()
 
 # Или готовый результат из репозитория учебника:

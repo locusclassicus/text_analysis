@@ -236,7 +236,6 @@ Cтроки слов содержат следующие поля:
 
 ```{r}
 demo_pos <- demo_annotate |>
-  as.data.frame() |>
   as_tibble()
 
 demo_pos |>
@@ -296,7 +295,6 @@ annotation <- udpipe_annotate(
   doc_id = chapters$chapter,
   parser = "none"
 ) |>
-  as.data.frame() |>
   as_tibble()
 ```
 
