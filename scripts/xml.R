@@ -1,5 +1,10 @@
-# Глава учебника: https://locusclassicus.github.io/text_analysis/xml.html
+# ============================================================
+# РАЗМЕТКА TEI XML — КОД К ГЛАВЕ
+# https://locusclassicus.github.io/text_analysis/xml.html
+# Пояснения — в главе учебника; здесь только код.
+# ============================================================
 
+# install.packages(c("tidyverse", "xml2", "tidytext", "igraph", "ggraph"))
 library(tidyverse)
 library(xml2)
 
@@ -117,9 +122,8 @@ xml_name(children)
 # Здесь ищем элемент <composition> внутри <recipe>.
 # ------------------------------------------------------------
 
-composition_node <- xml_find_first(rootnode, "composition")
+composition_node <- xml_find_first(doc, "composition")
 composition_node
-
 
 # ------------------------------------------------------------
 # Узел можно выбрать и по его позиции.
@@ -147,8 +151,6 @@ instructions_node
 composition_node |>
   xml_children() |>
   xml_text()
-
-
 
 # ------------------------------------------------------------
 # 7. АТРИБУТЫ ЭЛЕМЕНТОВ
@@ -385,7 +387,9 @@ recipe_df
 # ------------------------------------------------------------
 
 url <- "https://raw.githubusercontent.com/dracor-org/rusdracor/main/tei/griboyedov-gore-ot-uma.xml"
-download_xml(url, file = "files/griboedov.xml")
+if (!file.exists("files/griboedov.xml")) {
+  download_xml(url, file = "files/griboedov.xml")
+}
 
 
 # ------------------------------------------------------------
@@ -674,3 +678,93 @@ speaker_counts |>
     x = "Персонаж",
     y = "Количество строк"
   )
+
+# ------------------------------------------------------------
+# Более сложный кейс: «Война и мир»
+# ------------------------------------------------------------
+
+filename <- "files/War_and_Peace.xml"
+doc <- read_xml(filename)
+ns <- xml_ns_rename(xml_ns(doc), d1 = "tei")
+ns
+
+rootnode <- xml_root(doc)
+
+# отбираем первый том
+volume_one <- xml_find_first(
+  rootnode,
+  "//tei:text//tei:div[@type='volume' and @n='1']",
+  ns)
+
+# отбираем узлы с речью персонажей
+said_nodes <- volume_one |>
+  xml_find_all(".//tei:said", ns)
+
+# кто говорит
+who_attrs <- said_nodes |>
+  xml_attr("who")
+
+# кому говорит
+corresp_attrs <- said_nodes |>
+  xml_attr("corresp")
+
+# что говорит
+speeches <- said_nodes |>
+  xml_attr("speech_text")
+
+# собираем в единую таблицу
+communication_tbl_v1 <- tibble(
+  who = who_attrs,
+  corresp = corresp_attrs,
+  text = speeches
+)
+
+# кто самый разговорчивый?
+communication_tbl_v1 |>
+  count(who, sort = TRUE)
+
+# У кого больше слов на реплику?
+library(tidytext)
+
+speech_length <- communication_tbl_v1 |>
+  mutate(id = row_number()) |>
+  select(-corresp) |>
+  unnest_tokens(word, text) |>
+  # выясняем, сколько слов у кого в реплике
+  count(who, id, name = "n_words") |>
+  group_by(who) |>
+  summarise(
+    n_speeches = n(),
+    mean_words = mean(n_words),
+    median_words = median(n_words)
+  ) |>
+  arrange(desc(mean_words))
+
+
+# считаем частые взаимодействия
+communication_pairs <- communication_tbl_v1 |>
+  count(who, corresp, sort = TRUE) |>
+  filter(!is.na(who) & !is.na(corresp)) |>
+  filter(who != "" & corresp != "") |>
+  filter(n > 10)
+
+# строим граф
+library(igraph)
+library(ggraph)
+
+volume1_g <- graph_from_data_frame(communication_pairs, directed = FALSE)
+volume1_g
+
+ggraph(volume1_g, layout = "fr") +
+  geom_edge_link(aes(width = n), alpha = 0.4) +
+  geom_node_point(aes(size = degree(volume1_g)),
+                  color = "steelblue") +
+  geom_node_text(aes(label = name), repel = TRUE) +
+  scale_edge_width(range = c(0.3, 3)) +
+  scale_size_continuous(range = c(2, 10)) +
+  labs(
+    title = "Коммуникация персонажей в первом томе",
+    edge_width = "Число обращений",
+    size = "Степень узла"
+  ) +
+  theme_graph()
