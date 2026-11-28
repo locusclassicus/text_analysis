@@ -51,7 +51,7 @@ quarto render dnn.qmd   # пересчитывает главу и обновл�
 | [Токенизация и лемматизация](https://locusclassicus.github.io/text_analysis/tokenize.html) | [tokenize.R](scripts/tokenize.R) |
 | [Векторные представления слов](https://locusclassicus.github.io/text_analysis/embed.html) | мастер-класс: [embed-workshop.qmd](scripts/embed-workshop.qmd), [embed-concepts.md](scripts/embed-concepts.md), `scripts/embed-*.R` |
 | [Эмоциональная тональность](https://locusclassicus.github.io/text_analysis/sentiment.html) | — |
-| [Тематическое моделирование c LDA](https://locusclassicus.github.io/text_analysis/lda.html) | — |
+| [Тематическое моделирование c LDA](https://locusclassicus.github.io/text_analysis/lda.html) | [lda.R](scripts/lda.R) |
 | [Контроль версий с Git](https://locusclassicus.github.io/text_analysis/git.html) | [git.txt](scripts/git.txt) |
 | [Кластеризация и метод главных компонент](https://locusclassicus.github.io/text_analysis/cluster.html) | — |
 | [Стилометрический анализ с пакетом {stylo}](https://locusclassicus.github.io/text_analysis/stylo.html) | — |
