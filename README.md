@@ -58,7 +58,7 @@ quarto render dnn.qmd   # пересчитывает главу и обновл�
 | [Консенсусные деревья и сети](https://locusclassicus.github.io/text_analysis/consensus.html) | — |
 | [Сетевые данные в {igraph}](https://locusclassicus.github.io/text_analysis/igraph.html) | — |
 | [Графический дизайн сетей с {ggraph} и {visNetwork}](https://locusclassicus.github.io/text_analysis/ggraph.html) | — |
-| [Анализ сетей и обнаружение сообществ](https://locusclassicus.github.io/text_analysis/dracor.html) | — |
+| [Анализ сетей и обнаружение сообществ](https://locusclassicus.github.io/text_analysis/dracor.html) | дополнительный пример: [dracor-medici.R](scripts/dracor-medici.R) |
 | [Пространственные данные в R](https://locusclassicus.github.io/text_analysis/maps.html) | — |
 | [Интерактивные карты с {leaflet}](https://locusclassicus.github.io/text_analysis/leaflet.html) | — |
 | [Регрессионный анализ](https://locusclassicus.github.io/text_analysis/regression.html) | — |
