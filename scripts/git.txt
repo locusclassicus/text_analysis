@@ -1,355 +1,262 @@
-GIT + GITHUB + GITHUB PAGES
-Краткая шпаргалка для проекта R / Quarto
+# ============================================================
+# КОНТРОЛЬ ВЕРСИЙ С GIT — КОМАНДЫ К ГЛАВЕ
+# https://locusclassicus.github.io/text_analysis/git.html
+# Пояснения — в главе учебника; здесь команды и краткие напоминания.
+# Это текстовая шпаргалка, не исполняемый скрипт. Не запускайте её целиком.
+# Команды git/ssh/quarto — Terminal; код R отдельно помечен Console R.
+# Команды выполняются из папки своего проекта, если не указано иное.
+# ============================================================
 
 
-0. ГЛАВНАЯ ИДЕЯ
-----------------
+# ------------------------------------------------------------
+# 1. УСТАНОВКА И НАСТРОЙКА — TERMINAL
+# ------------------------------------------------------------
 
-Git — система контроля версий на вашем компьютере.
-GitHub — сайт, на котором хранится удаленная копия проекта.
-Репозиторий — папка проекта, за изменениями в которой следит Git.
-Коммит — сохраненный «снимок» проекта с кратким описанием изменений.
-
-Рабочий цикл:
-
-  *получить чужие изменения → изменить файлы → проверить →
-  добавить → сделать коммит → отправить на GitHub
-
-
-1. УСТАНОВКА И ОДНОРАЗОВАЯ НАСТРОЙКА
-------------------------------------
-
-Скачать Git: https://git-scm.com/downloads
-
-# Проверить установку
 git --version
-
-# Указать автора будущих коммитов
 git config --global user.name "Имя Фамилия"
 git config --global user.email "your_email@example.com"
-
-# Новые репозитории будут начинаться с ветки main
 git config --global init.defaultBranch main
 
-# Проверить настройки; для выхода из длинного списка нажмите q
-git config --list
-
-Email должен быть добавлен и подтвержден в аккаунте GitHub, иначе коммиты
-могут не связываться с вашим профилем.
-
-В RStudio проверьте:
-
-  Tools → Global Options → Git/SVN
-
-Путь к Git должен определиться автоматически. Включите:
-
-  Enable version control interface for RStudio projects
-
-
-2. ДОСТУП К GITHUB ЧЕРЕЗ SSH
-----------------------------
-
-SSH-ключ позволяет отправлять изменения без пароля от GitHub.
-
-В RStudio:
-
-1. Tools → Global Options → Git/SVN → Create SSH Key.
-2. Откройте публичный ключ: View public key.
-3. Скопируйте его целиком.
-4. На GitHub откройте:
-
-     Settings → SSH and GPG keys → New SSH key
-
-5. Вставьте ключ, задайте понятное название и сохраните.
-
-# Проверить соединение
+# Замените имя и email своими. Email должен быть подтверждён в GitHub.
+# Если скрываете почту, скопируйте noreply-адрес из Settings → Emails.
+# RStudio: Tools → Global Options → Git/SVN → Create SSH Key.
+# View public key → скопировать публичный ключ.
+# GitHub: Settings → SSH and GPG keys → New SSH key.
 ssh -T git@github.com
 
-При первом подключении подтвердите его, введя yes.
+# При первом подключении сверить отпечаток с официальной страницей:
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+# При совпадении ответить yes. Ожидается приветствие с вашим логином.
+# Закрытый ключ в репозиторий не добавлять.
 
 
-3. СОЗДАТЬ ПРОЕКТ ПОД КОНТРОЛЕМ ВЕРСИЙ
---------------------------------------
+# ------------------------------------------------------------
+# 2. НАЧАЛО РАБОТЫ — ВЫБРАТЬ ТОЛЬКО ОДИН ИЗ ДВУХ СПОСОБОВ
+# ------------------------------------------------------------
 
-ВАРИАНТ А. Новый проект RStudio / Quarto
-
-При создании проекта включите:
-
-  Create a git repository
-
-Это равносильно команде git init.
-
-
-ВАРИАНТ Б. Уже существующая папка проекта
-
-Откройте терминал в корневой папке проекта и выполните:
-
-# Создать локальный репозиторий
-git init
-
-# Проверить файлы
-git status
-
-# Добавить все файлы, кроме перечисленных в .gitignore
-git add .
-
-# Создать первый коммит
-git commit -m "initial commit"
-
-После git init перезапустите проект RStudio: появится вкладка Git.
-
-
-4. СВЯЗАТЬ ЛОКАЛЬНЫЙ ПРОЕКТ С GITHUB
-------------------------------------
-
-1. На GitHub выберите New repository.
-2. Задайте короткое имя латиницей.
-3. Выберите Public, если используете бесплатный аккаунт и GitHub Pages.
-4. НЕ добавляйте README, .gitignore и лицензию: локальный проект уже создан.
-5. Нажмите Create repository.
-6. Скопируйте SSH-адрес, например:
-
-     git@github.com:USERNAME/PROJECT.git
-
-В терминале проекта выполните:
-
-# Замените адрес своим
-git remote add origin git@github.com:USERNAME/PROJECT.git
-
-# Назвать главную ветку main
-git branch -M main
-
-# Первая отправка на GitHub и настройка связи веток
-git push -u origin main
-
-# Проверить адрес удаленного репозитория
-git remote -v
-
-
-5. ЕСЛИ ПРОЕКТ УЖЕ ЕСТЬ НА GITHUB
----------------------------------
-
-Скопируйте SSH-адрес: Code → Local → SSH.
-
-# Перейти в папку, внутри которой должен появиться проект
-cd путь/к/папке
-
-# Скачать репозиторий
+# СПОСОБ А: КЛОНИРОВАТЬ С GITHUB.
+# Новый репозиторий на GitHub создать с README.md и .gitignore для R.
+# Для существующего репозитория: Code → SSH → скопировать адрес.
+# RStudio: File → New Project → Version Control → Git → вставить адрес.
+# ЛИБО в Terminal из папки, где должен появиться проект:
 git clone git@github.com:USERNAME/PROJECT.git
-
-# Перейти в папку проекта
 cd PROJECT
 
-В RStudio тот же результат дает:
+# Подставьте адрес и имя своего репозитория. После клонирования
+# origin уже настроен; git init и remote add для этой папки не нужны.
 
-  File → New Project → Version Control → Git
+# СПОСОБ Б: ПОДКЛЮЧИТЬ GIT К ЛОКАЛЬНОЙ ПАПКЕ.
+# Выполнять только если вы НЕ клонировали репозиторий способом А.
+# Открыть папку как проект RStudio. В Terminal проекта:
+git init
 
-
-6. ОСНОВНОЙ РАБОЧИЙ ЦИКЛ
-------------------------
-
-# 1. В начале работы получить изменения с GitHub
-git pull
-
-# 2. После редактирования посмотреть состояние проекта
+# Если при создании проекта выбрали Create a git repository,
+# git init повторять не нужно. После ручного init переоткрыть проект.
+# Создать README.md с описанием и .gitignore по образцу ниже.
 git status
+git add README.md .gitignore
+git diff --staged
+git commit -m "Initial commit"
 
-# 3. Посмотреть сами изменения
-git diff
+# На GitHub создать ПУСТОЙ репозиторий, без README/.gitignore/лицензии.
+# Подставить его SSH-адрес:
+git remote add origin git@github.com:USERNAME/PROJECT.git
+git branch -m main
+git push -u origin main
 
-# 4. Добавить один файл в будущий коммит
-git add index.qmd
+# ОБРАЗЕЦ СОДЕРЖИМОГО .gitignore — строки без начального #:
+# .Rproj.user/
+# .Rhistory
+# .RData
+# .Ruserdata
+# .Renviron
+# .quarto/
+# _site/
+# .DS_Store
+# Сам .gitignore и общий .Rproj сохранять в репозитории.
+# .gitignore не удаляет уже отслеживаемые файлы из истории.
 
-# Или добавить все изменения
-git add .
 
-# 5. Создать коммит
-git commit -m "update home page"
+# ------------------------------------------------------------
+# 3. БАЗОВЫЙ РАБОЧИЙ ЦИКЛ — TERMINAL
+# ------------------------------------------------------------
 
-# 6. Отправить коммиты на GitHub
+# В начале работы получить обновления текущей ветки:
+git pull --ff-only
+
+# Создать и сохранить hello.R со строкой print("Hello, World!").
+git status
+git add hello.R
+git diff --staged
+git commit -m "Add greeting"
+git status
 git push
 
-Важно:
+# Правки отслеживаемых файлов, ещё не добавленные в индекс:
+git diff
 
-* git add отбирает изменения для будущего коммита;
-* git commit сохраняет новую версию локально;
-* git push отправляет готовые коммиты на GitHub;
-* один коммит должен соответствовать одному понятному изменению;
-* сообщение коммита должно кратко отвечать на вопрос «что изменилось?».
-
-Вкладка Git в RStudio позволяет выполнить те же действия кнопками:
-
-  Pull → отметить файлы → Commit → Push
+# После новых правок повторять add → diff --staged → commit → push.
+# Если изменили файл после add, выполнить add для этого файла ещё раз.
+# Сообщение коммита может быть по-русски или по-английски.
+# working tree clean не означает, что коммиты уже отправлены на GitHub.
 
 
-7. ИСТОРИЯ И БЕЗОПАСНАЯ ОТМЕНА
-------------------------------
+# ------------------------------------------------------------
+# 4. ИСТОРИЯ ИЗМЕНЕНИЙ — TERMINAL
+# ------------------------------------------------------------
 
-# Краткая история коммитов
 git log --oneline
+git log --oneline -- hello.R
+git show HEAD
+git blame hello.R
+git rev-parse HEAD
 
-# Кто и в каком коммите изменил каждую строку файла
-git blame index.qmd
-
-# Убрать файл из будущего коммита, но сохранить правки
-git restore --staged index.qmd
-
-# Отменить незакоммиченные правки в файле
-# ОСТОРОЖНО: эти правки будут потеряны
-git restore index.qmd
-
-Команды git reset --hard и git push --force здесь не рассматриваются:
-они могут безвозвратно удалить работу или переписать общую историю.
+# Вместо HEAD в git show можно указать хеш нужного коммита.
+# rev-parse HEAD показывает полный хеш текущей версии.
+# Для выхода из длинного просмотра нажать q.
 
 
-8. ФАЙЛ .gitignore
-------------------
+# ------------------------------------------------------------
+# 5. ОТМЕНА ИЗМЕНЕНИЙ — TERMINAL
+# ------------------------------------------------------------
 
-.gitignore перечисляет файлы, которые Git не должен отслеживать.
-Он находится в корне проекта и называется именно .gitignore.
+# Снять подготовку hello.R к коммиту, сохранив правки в файле:
+git restore --staged hello.R
 
-Пример:
+# Отменить ненужные правки, НЕ добавленные в индекс:
+# сначала просмотреть разницу; следующая restore удалит эти правки.
+git diff -- hello.R
+git restore hello.R
 
-  .Rhistory
-  .RData
-  .Ruserdata
-  .Rproj.user/
-  .quarto/
-  .DS_Store
-
-Не публикуйте пароли, токены, API-ключи, персональные данные и большие
-исходные датасеты. Если секрет уже попал в коммит, одного удаления файла
-недостаточно: ключ нужно немедленно отозвать и заменить.
+# restore берёт версию из индекса; после снятия подготовки — из коммита.
+# Ошибку в уже сохранённом коммите исправить новым коммитом.
 
 
-9. ПОДГОТОВИТЬ САЙТ QUARTO
---------------------------
+# ------------------------------------------------------------
+# 6. ВЕТКИ И ЛОКАЛЬНОЕ СЛИЯНИЕ — TERMINAL
+# ------------------------------------------------------------
 
-В файле _quarto.yml укажите папку для готового сайта:
+# Перед переключением сохранить нужные правки коммитом.
+git status
+git switch main
+git pull --ff-only
+git switch -c experiment
 
-  project:
-    type: website
-    output-dir: docs
+# Изменить hello.R, сохранить файл, затем:
+git diff
+git add hello.R
+git commit -m "Change greeting"
 
-Отступы в YAML важны: type и output-dir должны находиться внутри project.
+# Сравнить файлы при переключении:
+git switch main
+git switch experiment
 
-Один раз создайте в корне проекта пустой файл .nojekyll. Он отключает
-дополнительную обработку сайта системой Jekyll на GitHub:
+# Включить experiment в main:
+git switch main
+git merge experiment
+git log --graph --oneline --all
+git push
 
-  file.create(".nojekyll")
-
-Эту команду выполните в консоли R. Файл .nojekyll нужно добавить в Git.
-
-Отрендерить сайт можно кнопкой Render Website в RStudio или командой:
-
-  quarto render
-
-Альтернатива из R:
-
-  quarto::quarto_render()
-
-После рендеринга проверьте, что появился файл:
-
-  docs/index.html
-
-В папке docs должны также находиться стили, скрипты, изображения и другие
-файлы, необходимые готовому сайту.
+# Если открылся Vim: Esc → :wq → Enter.
+# Это локальный эксперимент. В общем проекте использовать PR ниже.
 
 
-10. ОПУБЛИКОВАТЬ QUARTO-САЙТ НА GITHUB PAGES
----------------------------------------------
+# ------------------------------------------------------------
+# 7. СОВМЕСТНАЯ РАБОТА ЧЕРЕЗ PULL REQUEST — TERMINAL И GITHUB
+# ------------------------------------------------------------
 
-Сначала отправьте исходники и готовую папку docs на GitHub:
+# Владелец: GitHub → Settings → Collaborators → пригласить коллег.
+# Участники: принять приглашение и клонировать общий репозиторий.
+# Договориться о задачах и проверяющих; порядок запуска описать в README.
 
-  git status
-  git add .
-  git commit -m "publish website"
-  git push
+# АВТОР: начать новую задачу от обновлённой main.
+git switch main
+git pull --ff-only
+git switch -c word-count
 
-Затем на странице репозитория:
+# Выполнить свою часть в word-count.R, сохранить и проверить код.
+git add word-count.R
+git diff --staged
+git commit -m "Add word counts"
+git push -u origin word-count
 
-1. Откройте Settings → Pages.
-2. В разделе Build and deployment выберите:
+# GitHub: Pull requests → New pull request.
+# base: main; compare: word-count.
+# Описать изменение и проверку → Create pull request.
 
-     Source: Deploy from a branch
-     Branch: main
-     Folder: /docs
+# ПРОВЕРЯЮЩИЙ: прочитать PR → Files changed; рабочая папка должна быть чистой.
+# Если локальной word-count ещё нет:
+git status
+git fetch origin
+git switch -c word-count --track origin/word-count
 
-3. Нажмите Save.
-4. Дождитесь завершения публикации.
-5. Нажмите Visit site.
+# Если word-count уже есть, ВМЕСТО её создания:
+git switch word-count
+git pull --ff-only
 
-Адрес сайта проекта обычно выглядит так:
+# Запустить код в чистой сессии R, проверить данные и небольшой пример.
+# В PR описать проверку и результат. Review changes → Approve
+# или Request changes. Исправления вносит автор в ту же ветку:
+# add → commit → push. Существующий PR обновится автоматически.
 
-  https://USERNAME.github.io/PROJECT/
+# После проверки на GitHub: Merge pull request → Confirm merge.
+# КАЖДЫЙ УЧАСТНИК: получить общую версию.
+git switch main
+git pull --ff-only
+git log --graph --oneline --all
 
-Например:
-
-  репозиторий: https://github.com/anna/text-project
-  сайт:        https://anna.github.io/text-project/
-
-После следующих изменений нужно снова:
-
-  1. отрендерить сайт;
-  2. закоммитить измененные исходники и папку docs;
-  3. выполнить git push.
-
-Pages обновит сайт автоматически. Иногда публикация занимает до 10 минут.
-
-Если у вас уже есть обычный статический сайт с index.html в корне
-репозитория, можно выбрать Folder: / (root), а не /docs.
-
-
-11. ЕСЛИ САЙТ НЕ ОТКРЫВАЕТСЯ
-----------------------------
-
-Проверьте:
-
-[ ] Репозиторий содержит docs/index.html.
-[ ] В Settings → Pages выбраны main и /docs.
-[ ] Папка docs не исключена в .gitignore.
-[ ] Последний коммит с папкой docs появился на GitHub.
-[ ] Вкладка Actions не показывает ошибку публикации.
-[ ] В адресе сайта есть имя репозитория.
-[ ] Названия файлов и пути совпадают, включая регистр букв.
-
-Если открывается старая версия:
-
-1. Подождите несколько минут.
-2. Обновите страницу без кеша: Ctrl+Shift+R или Cmd+Shift+R.
-3. Проверьте последний запуск во вкладке Actions.
+# Следующую задачу начинать новой веткой от обновлённой main.
 
 
-12. МИНИМУМ, КОТОРЫЙ НУЖНО ЗАПОМНИТЬ
-------------------------------------
+# ------------------------------------------------------------
+# 8. КОНФЛИКТ СЛИЯНИЯ — TERMINAL
+# ------------------------------------------------------------
 
-Работа с Git:
+# Отдельный пример из главы: сначала сохранить первым коммитом hello.R
+# со строкой print("Hello, World!"). Затем в main и greeting эту строку
+# изменить по-разному и сохранить коммитами. Изменение main уже на GitHub.
+# Перед слиянием рабочая папка должна быть чистой.
+git switch greeting
+git fetch origin
+git merge origin/main
 
-  git pull
-  # редактируем файлы
-  git status
-  git add .
-  git commit -m "краткое описание"
-  git push
+# При конфликте обсудить итоговый текст, отредактировать hello.R,
+# удалить маркеры <<<<<<<, =======, >>>>>>> и проверить код.
+git add hello.R
+git commit -m "Resolve greeting conflict"
+git push -u origin greeting
 
-Публикация Quarto-сайта:
-
-  output-dir: docs
-  → quarto render
-  → git add .
-  → git commit
-  → git push
-  → Settings → Pages → main → /docs
+# Если нужно отменить незавершённое слияние ДО коммита:
+# git merge --abort
 
 
-Официальная документация:
+# ------------------------------------------------------------
+# 9. ПУБЛИКАЦИЯ QUARTO С ПОМОЩЬЮ GITHUB PAGES
+# ------------------------------------------------------------
 
-Git и GitHub:
-https://docs.github.com/en/get-started/git-basics/set-up-git
+# Создать Quarto Website, добавить в Git и связать с GitHub (раздел 2).
+# На бесплатном тарифе для Pages нужен публичный репозиторий.
+# Заполнить index.qmd и about.qmd. В _quarto.yml указать:
+# project:
+#   type: website
+#   output-dir: docs
 
-GitHub Pages:
-https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
-https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+# Terminal из корня проекта:
+quarto render
 
-Quarto и GitHub Pages:
-https://quarto.org/docs/publishing/github-pages.html
+# Проверить docs/index.html в браузере.
+# Console R после сборки:
+file.create("docs/.nojekyll")
+
+# Terminal:
+git add index.qmd about.qmd _quarto.yml .gitignore docs
+# Добавить также нужные скрипты, изображения и небольшие данные поимённо.
+git diff --staged --stat
+git commit -m "Publish website"
+git push
+
+# docs не должна быть в .gitignore.
+# GitHub: Settings → Pages → Deploy from a branch → main → /docs → Save.
+# Ссылка появится в Pages после завершения публикации.
+# Для обновления: render → .nojekyll → коммит исходников и docs → push.
+# В общем проекте изменения должны попасть в main через PR.
