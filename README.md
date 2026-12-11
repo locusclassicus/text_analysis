@@ -49,7 +49,8 @@ quarto render dnn.qmd   # пересчитывает главу и обновл�
 | [Регулярные выражения](https://locusclassicus.github.io/text_analysis/regex.html) | [regex.R](scripts/regex.R) |
 | [Веб-скрапинг](https://locusclassicus.github.io/text_analysis/scrape.html) | [scrape.R](scripts/scrape.R) |
 | [Токенизация и лемматизация](https://locusclassicus.github.io/text_analysis/tokenize.html) | [tokenize.R](scripts/tokenize.R) |
-| [Векторные представления слов](https://locusclassicus.github.io/text_analysis/embed.html) | мастер-класс: [embed-workshop.qmd](scripts/embed-workshop.qmd), [embed-concepts.md](scripts/embed-concepts.md), `scripts/embed-*.R` |
+| [Векторные представления слов](https://locusclassicus.github.io/text_analysis/embed.html) | [embed.R](scripts/embed.R) |
+| [Векторные представления текстов](https://locusclassicus.github.io/text_analysis/textvec.html) | [textvec.R](scripts/textvec.R) |
 | [Эмоциональная тональность](https://locusclassicus.github.io/text_analysis/sentiment.html) | — |
 | [Тематическое моделирование c LDA](https://locusclassicus.github.io/text_analysis/lda.html) | [lda.R](scripts/lda.R) |
 | [Контроль версий с Git](https://locusclassicus.github.io/text_analysis/git.html) | [git.txt](scripts/git.txt) |
@@ -76,7 +77,7 @@ quarto render dnn.qmd   # пересчитывает главу и обновл�
 
 Студенты скачивают данные по ссылкам из глав: все файлы лежат в этом репозитории. В части глав ссылки еще ведут на `text_analysis_2024` — это прежнее название этого репозитория, GitHub перенаправляет такие ссылки сюда.
 
-Не входят в репозиторий: большие файлы мастер-класса по векторам (`files/embeddings/`) и результаты обучения моделей в `data/`, которые нужны только для пересчета замороженных глав (для rf это `tree_rs`, `rf_rs`, `xgb_rs`, `xgb_fit`, `texts_baked`; часть из них больше 100 МБ, предела GitHub).
+Не входят в репозиторий: рабочие файлы прежних занятий по векторам (`files/embeddings/`), полные векторы отрывков ELTeC (`data/eltec_vectors_768.rds`) и результаты обучения моделей в `data/`, которые нужны только для пересчета замороженных глав (для rf это `tree_rs`, `rf_rs`, `xgb_rs`, `xgb_fit`, `texts_baked`; часть из них больше 100 МБ, предела GitHub).
 
 ## Как готовились данные (helper_scripts)
 
@@ -84,7 +85,11 @@ quarto render dnn.qmd   # пересчитывает главу и обновл�
 |---|---|---|
 | [NovelTM.R](helper_scripts/NovelTM.R) | `data/noveltm.Rdata` | plot |
 | [prepare_sent_data.R](helper_scripts/prepare_sent_data.R) | `data/liza_tbl.Rdata` | sentiment |
-| [lenta.R](helper_scripts/lenta.R) | `data/news.Rdata` | embed |
+| [lenta.R](helper_scripts/lenta.R) | `data/news.Rdata` | lda (через `news_tokens_pruned`) |
+| [lenta-tokens.R](helper_scripts/lenta-tokens.R) | `data/news_tokens_pruned.Rdata` | lda |
+| [eltec.R](helper_scripts/eltec.R) | `data/eltec_chapters.rds` (100 романов ELTeC-eng) | embed, textvec |
+| [eltec-passages.R](helper_scripts/eltec-passages.R) | `data/eltec_passages.rds` (62 тыс. отрывков по 200 слов) и `data/eltec_vectors_256.rds` (их векторы EmbeddingGemma; нужна Ollama, около полутора часов) | textvec |
+| [eltec-bible.R](helper_scripts/eltec-bible.R) | `data/bible.rds` (Библия в трех переводах) и `data/bible_quotes.rds` (дословные библейские цитаты в романах) | textvec |
 | [chromote_coins.R](helper_scripts/chromote_coins.R) | `data/byzcoins.Rdata` | leaflet |
 | [shchedrin.R](helper_scripts/shchedrin.R) | `tales_text.Rdata` (сказки Салтыкова-Щедрина) | домашнее задание к tokenize |
 | [gore_ot_uma.R](helper_scripts/gore_ot_uma.R) | разбор `griboedov.xml` пакетом `{XML}` | xml |

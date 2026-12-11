@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>12&nbsp; Эмоциональная тональность – Компьютерный анализ текста</title>
+<title>13&nbsp; Эмоциональная тональность – Компьютерный анализ текста</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -88,7 +88,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./lda.html" rel="next">
-<link href="./embed.html" rel="prev">
+<link href="./textvec.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -142,7 +142,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Переключить боковую панель навигации" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sentiment.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./sentiment.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Переключить боковую панель навигации" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Поиск" onclick="window.quartoOpenSearch();">
@@ -241,116 +241,122 @@ div.csl-indent {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./textvec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Векторные представления текстов</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./sentiment.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./lda.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Тематическое моделирование c LDA</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Тематическое моделирование c LDA</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./git.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Контроль версий с Git</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Контроль версий с Git</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./cluster.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Кластеризация и метод главных компонент</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Кластеризация и метод главных компонент</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./stylo.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Стилометрический анализ с пакетом <code>{stylo}</code></span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Стилометрический анализ с пакетом <code>{stylo}</code></span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./consensus.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Консенсусные деревья и сети</span></span></a>
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Консенсусные деревья и сети</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./igraph.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Сетевые данные в <code>{igraph}</code></span></span></a>
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Сетевые данные в <code>{igraph}</code></span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ggraph.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Графический дизайн сетей с <code>{ggraph}</code> и <code>{visNetwork}</code></span></span></a>
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Графический дизайн сетей с <code>{ggraph}</code> и <code>{visNetwork}</code></span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dracor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Анализ сетей и обнаружение сообществ</span></span></a>
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Анализ сетей и обнаружение сообществ</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./maps.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Пространственные данные в R</span></span></a>
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Пространственные данные в R</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./leaflet.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Интерактивные карты с <code>{leaflet}</code></span></span></a>
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Интерактивные карты с <code>{leaflet}</code></span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Регрессионный анализ</span></span></a>
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Регрессионный анализ</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./multivar.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Регрессионные модели: SVR</span></span></a>
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Регрессионные модели: SVR</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Бинарная классификация</span></span></a>
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Бинарная классификация</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./rf.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Случайный лес 🌳</span></span></a>
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Случайный лес 🌳</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./multiclass.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Многоклассовая классификация</span></span></a>
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Многоклассовая классификация</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dnn.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Глубокое обучение</span></span></a>
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Глубокое обучение</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./shiny.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Приложения Shiny</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Приложения Shiny</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./llm.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">LLM в обработке и анализе данных</span></span></a>
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">LLM в обработке и анализе данных</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -369,27 +375,27 @@ div.csl-indent {
     <h2 id="toc-title">Содержание</h2>
    
   <ul>
-  <li><a href="#анализ-тональности" id="toc-анализ-тональности" class="nav-link active" data-scroll-target="#анализ-тональности"><span class="header-section-number">12.1</span> Анализ тональности</a></li>
-  <li><a href="#метод-словарей" id="toc-метод-словарей" class="nav-link" data-scroll-target="#метод-словарей"><span class="header-section-number">12.2</span> Метод словарей</a>
+  <li><a href="#анализ-тональности" id="toc-анализ-тональности" class="nav-link active" data-scroll-target="#анализ-тональности"><span class="header-section-number">13.1</span> Анализ тональности</a></li>
+  <li><a href="#метод-словарей" id="toc-метод-словарей" class="nav-link" data-scroll-target="#метод-словарей"><span class="header-section-number">13.2</span> Метод словарей</a>
   <ul class="collapse">
-  <li><a href="#лексиконы-для-русского-языка" id="toc-лексиконы-для-русского-языка" class="nav-link" data-scroll-target="#лексиконы-для-русского-языка"><span class="header-section-number">12.2.1</span> Лексиконы для русского языка</a></li>
-  <li><a href="#опрятный-подход" id="toc-опрятный-подход" class="nav-link" data-scroll-target="#опрятный-подход"><span class="header-section-number">12.2.2</span> Опрятный подход</a></li>
-  <li><a href="#модификация-лексикона" id="toc-модификация-лексикона" class="nav-link" data-scroll-target="#модификация-лексикона"><span class="header-section-number">12.2.3</span> Модификация лексикона</a></li>
-  <li><a href="#соединение-лексикона-с-документом" id="toc-соединение-лексикона-с-документом" class="nav-link" data-scroll-target="#соединение-лексикона-с-документом"><span class="header-section-number">12.2.4</span> Соединение лексикона с документом</a></li>
+  <li><a href="#лексиконы-для-русского-языка" id="toc-лексиконы-для-русского-языка" class="nav-link" data-scroll-target="#лексиконы-для-русского-языка"><span class="header-section-number">13.2.1</span> Лексиконы для русского языка</a></li>
+  <li><a href="#опрятный-подход" id="toc-опрятный-подход" class="nav-link" data-scroll-target="#опрятный-подход"><span class="header-section-number">13.2.2</span> Опрятный подход</a></li>
+  <li><a href="#модификация-лексикона" id="toc-модификация-лексикона" class="nav-link" data-scroll-target="#модификация-лексикона"><span class="header-section-number">13.2.3</span> Модификация лексикона</a></li>
+  <li><a href="#соединение-лексикона-с-документом" id="toc-соединение-лексикона-с-документом" class="nav-link" data-scroll-target="#соединение-лексикона-с-документом"><span class="header-section-number">13.2.4</span> Соединение лексикона с документом</a></li>
   </ul></li>
-  <li><a href="#визуализации" id="toc-визуализации" class="nav-link" data-scroll-target="#визуализации"><span class="header-section-number">12.3</span> Визуализации</a>
+  <li><a href="#визуализации" id="toc-визуализации" class="nav-link" data-scroll-target="#визуализации"><span class="header-section-number">13.3</span> Визуализации</a>
   <ul class="collapse">
-  <li><a href="#сравнительное-облако-слов" id="toc-сравнительное-облако-слов" class="nav-link" data-scroll-target="#сравнительное-облако-слов"><span class="header-section-number">12.3.1</span> Сравнительное облако слов</a></li>
-  <li><a href="#ось-времени" id="toc-ось-времени" class="nav-link" data-scroll-target="#ось-времени"><span class="header-section-number">12.3.2</span> Ось времени</a></li>
-  <li><a href="#тепловая-карта" id="toc-тепловая-карта" class="nav-link" data-scroll-target="#тепловая-карта"><span class="header-section-number">12.3.3</span> Тепловая карта</a></li>
+  <li><a href="#сравнительное-облако-слов" id="toc-сравнительное-облако-слов" class="nav-link" data-scroll-target="#сравнительное-облако-слов"><span class="header-section-number">13.3.1</span> Сравнительное облако слов</a></li>
+  <li><a href="#ось-времени" id="toc-ось-времени" class="nav-link" data-scroll-target="#ось-времени"><span class="header-section-number">13.3.2</span> Ось времени</a></li>
+  <li><a href="#тепловая-карта" id="toc-тепловая-карта" class="nav-link" data-scroll-target="#тепловая-карта"><span class="header-section-number">13.3.3</span> Тепловая карта</a></li>
   </ul></li>
-  <li><a href="#бонус-трансформеры" id="toc-бонус-трансформеры" class="nav-link" data-scroll-target="#бонус-трансформеры"><span class="header-section-number">12.4</span> Бонус: трансформеры</a>
+  <li><a href="#бонус-трансформеры" id="toc-бонус-трансформеры" class="nav-link" data-scroll-target="#бонус-трансформеры"><span class="header-section-number">13.4</span> Бонус: трансформеры</a>
   <ul class="collapse">
-  <li><a href="#настройка-окружения-и-конвейера" id="toc-настройка-окружения-и-конвейера" class="nav-link" data-scroll-target="#настройка-окружения-и-конвейера"><span class="header-section-number">12.4.1</span> Настройка окружения и конвейера</a></li>
-  <li><a href="#классификация" id="toc-классификация" class="nav-link" data-scroll-target="#классификация"><span class="header-section-number">12.4.2</span> Классификация</a></li>
+  <li><a href="#настройка-окружения-и-конвейера" id="toc-настройка-окружения-и-конвейера" class="nav-link" data-scroll-target="#настройка-окружения-и-конвейера"><span class="header-section-number">13.4.1</span> Настройка окружения и конвейера</a></li>
+  <li><a href="#классификация" id="toc-классификация" class="nav-link" data-scroll-target="#классификация"><span class="header-section-number">13.4.2</span> Классификация</a></li>
   </ul></li>
-  <li><a href="#видео" id="toc-видео" class="nav-link" data-scroll-target="#видео"><span class="header-section-number">12.5</span> Видео</a></li>
-  <li><a href="#минихакатон" id="toc-минихакатон" class="nav-link" data-scroll-target="#минихакатон"><span class="header-section-number">12.6</span> Минихакатон</a></li>
+  <li><a href="#видео" id="toc-видео" class="nav-link" data-scroll-target="#видео"><span class="header-section-number">13.5</span> Видео</a></li>
+  <li><a href="#минихакатон" id="toc-минихакатон" class="nav-link" data-scroll-target="#минихакатон"><span class="header-section-number">13.6</span> Минихакатон</a></li>
   </ul>
 </nav>
     </div>
@@ -398,7 +404,7 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></h1>
+<h1 class="title"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></h1>
 </div>
 
 
@@ -415,8 +421,8 @@ div.csl-indent {
 </header>
 
 
-<section id="анализ-тональности" class="level2" data-number="12.1">
-<h2 data-number="12.1" class="anchored" data-anchor-id="анализ-тональности"><span class="header-section-number">12.1</span> Анализ тональности</h2>
+<section id="анализ-тональности" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="анализ-тональности"><span class="header-section-number">13.1</span> Анализ тональности</h2>
 <p><em>Анализ тональности текста</em> (англ. Sentiment analysis) — задача компьютерной лингвистики, заключающаяся в определении эмоциональной окраски (тональности) текста и, в частности, в выявлении эмоциональной оценки авторов по отношению к объектам, описываемым в тексте.</p>
 <p>Анализ тональности – это частный случай бинарной (позитивная / негативная) или многоклассовой (радость / гнев / обида и т.п.) классификации, хотя иногда бывает также необходимо оценить эмоциональную окрашенность текста по заданной шкале.</p>
 <p>О том, как в решении подобных задач могут быть полезны методы машинного обучения, мы поговорим в следующих уроках, а здесь речь пойдет о достаточно простом и в то же време эффективном подходе, основанном на <em>тональных словарях</em> (англ. affective lexicons). Тональный словарь представляет из себя список слов со значением тональности для каждого слова.</p>
@@ -428,10 +434,10 @@ div.csl-indent {
 </ul>
 <p>В некоторых случаях дополнительно вводятся различия между оценочной лексикой (“неряшливый”) и негативным фактом (“кража”) и т.п.</p>
 </section>
-<section id="метод-словарей" class="level2" data-number="12.2">
-<h2 data-number="12.2" class="anchored" data-anchor-id="метод-словарей"><span class="header-section-number">12.2</span> Метод словарей</h2>
-<section id="лексиконы-для-русского-языка" class="level3" data-number="12.2.1">
-<h3 data-number="12.2.1" class="anchored" data-anchor-id="лексиконы-для-русского-языка"><span class="header-section-number">12.2.1</span> Лексиконы для русского языка</h3>
+<section id="метод-словарей" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="метод-словарей"><span class="header-section-number">13.2</span> Метод словарей</h2>
+<section id="лексиконы-для-русского-языка" class="level3" data-number="13.2.1">
+<h3 data-number="13.2.1" class="anchored" data-anchor-id="лексиконы-для-русского-языка"><span class="header-section-number">13.2.1</span> Лексиконы для русского языка</h3>
 <p>Пакет с лексиконами устанавливается <a href="https://github.com/dmafanasyev/rulexicon/">напрямую из GitHub</a>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"dmafanasyev/rulexicon"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
@@ -490,8 +496,8 @@ div.csl-indent {
 </div>
 </div>
 </section>
-<section id="опрятный-подход" class="level3" data-number="12.2.2">
-<h3 data-number="12.2.2" class="anchored" data-anchor-id="опрятный-подход"><span class="header-section-number">12.2.2</span> Опрятный подход</h3>
+<section id="опрятный-подход" class="level3" data-number="13.2.2">
+<h3 data-number="13.2.2" class="anchored" data-anchor-id="опрятный-подход"><span class="header-section-number">13.2.2</span> Опрятный подход</h3>
 <p>Согласно <span class="citation" data-cites="textmining2017">Silge and Robinson (<a href="references.html#ref-textmining2017">2017</a>)</span>, анализе эмоциональной тональности в духе tidy data предполагает следующий алгоритм работы:</p>
 <p><img src="https://www.tidytextmining.com/images/tmwr_0201.png" class="img-fluid"></p>
 <p>Прежде всего текст делится на токены (или лемматизируется), затем каждому токену присваивается некое значение тональности, после чего эти значения суммируются и визуализируются.</p>
@@ -518,8 +524,8 @@ div.csl-indent {
 </div>
 <p>В тексте чуть более 5000 слов, у нас получился 51 отрывок.</p>
 </section>
-<section id="модификация-лексикона" class="level3" data-number="12.2.3">
-<h3 data-number="12.2.3" class="anchored" data-anchor-id="модификация-лексикона"><span class="header-section-number">12.2.3</span> Модификация лексикона</h3>
+<section id="модификация-лексикона" class="level3" data-number="13.2.3">
+<h3 data-number="13.2.3" class="anchored" data-anchor-id="модификация-лексикона"><span class="header-section-number">13.2.3</span> Модификация лексикона</h3>
 <p>Современные лексиконы могут не очень подходят для анализа классической литературы. Например, в лексиконе AFINN, доступном в пакете <code>rulexicon</code>, слово “старый” имеет отрицательную оценку, как и слово “чувствительный”.</p>
 <p>Код ниже показывает, как можно удалить слово или поменять его знак в R. Разумеется, все то же самое можно сделать вручную, сохранив лексикон локально в виде файла.</p>
 <div class="cell">
@@ -541,8 +547,8 @@ div.csl-indent {
 </div>
 </div>
 </section>
-<section id="соединение-лексикона-с-документом" class="level3" data-number="12.2.4">
-<h3 data-number="12.2.4" class="anchored" data-anchor-id="соединение-лексикона-с-документом"><span class="header-section-number">12.2.4</span> Соединение лексикона с документом</h3>
+<section id="соединение-лексикона-с-документом" class="level3" data-number="13.2.4">
+<h3 data-number="13.2.4" class="anchored" data-anchor-id="соединение-лексикона-с-документом"><span class="header-section-number">13.2.4</span> Соединение лексикона с документом</h3>
 <p>Стоп-слова, то есть слова, не несущие никакой смысловой нагрузки, нам не нужны, но удалять их отдельно нет смысла: мы соединим, при помощи функции <code>inner_join()</code>, документ с одним из лексиконов, в котором не будет стоп-слов. Функция <code>inner_join()</code> работает так:</p>
 <p><img src="https://d33wubrfki0l68.cloudfront.net/3abea0b730526c3f053a3838953c35a0ccbe8980/7f29b/diagrams/join-inner.png" class="img-fluid" style="width:70.0%"></p>
 <div class="cell">
@@ -578,10 +584,10 @@ div.csl-indent {
 <p>Довольно неожиданно, что самый негативный отрывок находится не в конце повести, ближе к трагической развязке, а почти в начале (отрывок 5, ср. отрывки 3 и 4 рядом).</p>
 </section>
 </section>
-<section id="визуализации" class="level2" data-number="12.3">
-<h2 data-number="12.3" class="anchored" data-anchor-id="визуализации"><span class="header-section-number">12.3</span> Визуализации</h2>
-<section id="сравнительное-облако-слов" class="level3" data-number="12.3.1">
-<h3 data-number="12.3.1" class="anchored" data-anchor-id="сравнительное-облако-слов"><span class="header-section-number">12.3.1</span> Сравнительное облако слов</h3>
+<section id="визуализации" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="визуализации"><span class="header-section-number">13.3</span> Визуализации</h2>
+<section id="сравнительное-облако-слов" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="сравнительное-облако-слов"><span class="header-section-number">13.3.1</span> Сравнительное облако слов</h3>
 <p>Представим эмоционально окрашенную лексику отрывков 3-5 в виде сравнительного облака слов. Палитру берем <a href="https://emilhvitfeldt.github.io/r-color-palettes/discrete/rcartocolor/ArmyRose/">отсюда</a>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(reshape2)</span>
@@ -615,8 +621,8 @@ div.csl-indent {
 <p>Иногда на вратах храма рассматриваю изображение чудес, в сем монастыре случившихся, там рыбы падают с неба для насыщения жителей монастыря, осажденного многочисленными врагами; тут образ богоматери обращает неприятелей в бегство. Все сие обновляет в моей памяти историю нашего отечества — печальную историю тех времен, когда свирепые татары и литовцы огнем и мечом опустошали окрестности российской столицы и когда несчастная Москва, как беззащитная вдовица, от одного бога ожидала помощи в лютых своих бедствиях.</p>
 </blockquote>
 </section>
-<section id="ось-времени" class="level3" data-number="12.3.2">
-<h3 data-number="12.3.2" class="anchored" data-anchor-id="ось-времени"><span class="header-section-number">12.3.2</span> Ось времени</h3>
+<section id="ось-времени" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="ось-времени"><span class="header-section-number">13.3.2</span> Ось времени</h3>
 <p>Таблица, которую мы подготовили, позволяет наглядно показать, как меняется тональность во времени – разумеется, речь идет о повествовательном времени, которое измеряется не в минутах, а в словах.</p>
 <p>Обозначим как положительный или отрицательный каждый из отрывков, как мы это делали для слов.</p>
 <div class="cell">
@@ -809,8 +815,8 @@ div.csl-indent {
 </div>
 <p>Помимо этого, повысилось абсолютное значение негативной тональности в последних отрывках, хотя на это повлияли не столько отрицания, сколько изменение числа слов и перераспределение их по отрывкам.</p>
 </section>
-<section id="тепловая-карта" class="level3" data-number="12.3.3">
-<h3 data-number="12.3.3" class="anchored" data-anchor-id="тепловая-карта"><span class="header-section-number">12.3.3</span> Тепловая карта</h3>
+<section id="тепловая-карта" class="level3" data-number="13.3.3">
+<h3 data-number="13.3.3" class="anchored" data-anchor-id="тепловая-карта"><span class="header-section-number">13.3.3</span> Тепловая карта</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggpage)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -852,10 +858,10 @@ div.csl-indent {
 </div>
 </section>
 </section>
-<section id="бонус-трансформеры" class="level2" data-number="12.4">
-<h2 data-number="12.4" class="anchored" data-anchor-id="бонус-трансформеры"><span class="header-section-number">12.4</span> Бонус: трансформеры</h2>
-<section id="настройка-окружения-и-конвейера" class="level3" data-number="12.4.1">
-<h3 data-number="12.4.1" class="anchored" data-anchor-id="настройка-окружения-и-конвейера"><span class="header-section-number">12.4.1</span> Настройка окружения и конвейера</h3>
+<section id="бонус-трансформеры" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="бонус-трансформеры"><span class="header-section-number">13.4</span> Бонус: трансформеры</h2>
+<section id="настройка-окружения-и-конвейера" class="level3" data-number="13.4.1">
+<h3 data-number="13.4.1" class="anchored" data-anchor-id="настройка-окружения-и-конвейера"><span class="header-section-number">13.4.1</span> Настройка окружения и конвейера</h3>
 <p>Для работы с трансформерами понадобится вирутальное окружение Python.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">#install.packages("reticulate")</span></span>
@@ -896,8 +902,8 @@ div.csl-indent {
 <span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>results</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="классификация" class="level3" data-number="12.4.2">
-<h3 data-number="12.4.2" class="anchored" data-anchor-id="классификация"><span class="header-section-number">12.4.2</span> Классификация</h3>
+<section id="классификация" class="level3" data-number="13.4.2">
+<h3 data-number="13.4.2" class="anchored" data-anchor-id="классификация"><span class="header-section-number">13.4.2</span> Классификация</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>liza_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">text =</span> <span class="fu">read_lines</span>(<span class="st">"../files/karamzin_liza.txt"</span>))</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>liza_tbl</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
@@ -932,15 +938,15 @@ div.csl-indent {
 <p><img src="images/liza_bert.png" class="img-fluid"></p>
 </section>
 </section>
-<section id="видео" class="level2" data-number="12.5">
-<h2 data-number="12.5" class="anchored" data-anchor-id="видео"><span class="header-section-number">12.5</span> Видео</h2>
+<section id="видео" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="видео"><span class="header-section-number">13.5</span> Видео</h2>
 <ul>
 <li><a href="https://vkvideo.ru/video91786643_456239051">Видео</a> 2024 г.</li>
 <li><a href="https://vk.com/video91786643_456239091">Видео</a> 2025 г.</li>
 </ul>
 </section>
-<section id="минихакатон" class="level2" data-number="12.6">
-<h2 data-number="12.6" class="anchored" data-anchor-id="минихакатон"><span class="header-section-number">12.6</span> Минихакатон</h2>
+<section id="минихакатон" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="минихакатон"><span class="header-section-number">13.6</span> Минихакатон</h2>
 <ul>
 <li>Вместо домашнего задания к этому уроку прилагается сентиментальный минихакатон, подробности в группе.</li>
 </ul>
@@ -948,7 +954,7 @@ div.csl-indent {
 
 <div id="refs" class="references csl-bib-body hanging-indent" style="display: none" role="list">
 <div id="ref-skiena2014" class="csl-entry" role="listitem">
-Chen, Y., and Skiena, S. 2014. <span>“Building Sentiment Lexicons for All Major Languages.”</span> <em>Proceedings of the 52nd Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)</em> (Baltimore), 383–89.
+Chen, Y., and Skiena, S. 2014. <span>“Building Sentiment Lexicons for All Major Languages.”</span> <em>Proceedings of the 52nd Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)</em> (Baltimore), 383–89. <a href="https://aclanthology.org/P14-2063/">https://aclanthology.org/P14-2063/</a>.
 </div>
 <div id="ref-textmining2017" class="csl-entry" role="listitem">
 Silge, J., and Robinson, D. 2017. <em>Text Mining with <span>R</span>: A Tidy Approach</em>. O’Reilly. <a href="https://www.tidytextmining.com">https://www.tidytextmining.com</a>.
@@ -1567,13 +1573,13 @@ window.addEventListener("load", function() {
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./embed.html" class="pagination-link" aria-label="Векторные представления слов">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Векторные представления слов</span></span>
+      <a href="./textvec.html" class="pagination-link" aria-label="Векторные представления текстов">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Векторные представления текстов</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
       <a href="./lda.html" class="pagination-link" aria-label="Тематическое моделирование c LDA">
-        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Тематическое моделирование c LDA</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Тематическое моделирование c LDA</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

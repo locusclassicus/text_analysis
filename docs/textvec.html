@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ru" xml:lang="ru"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12&nbsp; Векторные представления текстов – Компьютерный анализ текста</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./sentiment.html" rel="next">
+<link href="./embed.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Поиск не дал результатов",
+    "search-matching-documents-text": "Результаты поиска",
+    "search-copy-link-title": "Скопировать ссылку",
+    "search-hide-matches-text": "Скрыть дополнительные результаты",
+    "search-more-match-text": "дополнительный результат в этом документе",
+    "search-more-matches-text": "дополнительных результата(-ов) в этом документе",
+    "search-clear-button-title": "Очистить",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Отменить",
+    "search-submit-button-title": "Найти",
+    "search-label": "Поиск"
+  }
+}</script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+<link rel="stylesheet" href="include/webex.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Переключить боковую панель навигации" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./textvec.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Векторные представления текстов</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Переключить боковую панель навигации" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Поиск" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Компьютерный анализ текста</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Поиск"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Введение</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./start.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Начало работы</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tabular.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Таблицы. Опрятные данные</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./plot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Визуализации</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./iterate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Циклы, условия, функции</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./json.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Импорт: JSON</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./xml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Разметка TEI XML</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./share.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Публикационная система Quarto</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Регулярные выражения</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./scrape.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Веб-скрапинг</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tokenize.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Токенизация и лемматизация</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./embed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Векторные представления слов</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./textvec.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Векторные представления текстов</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sentiment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Тематическое моделирование c LDA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Контроль версий с Git</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./cluster.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Кластеризация и метод главных компонент</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./stylo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Стилометрический анализ с пакетом <code>{stylo}</code></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./consensus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Консенсусные деревья и сети</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./igraph.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Сетевые данные в <code>{igraph}</code></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ggraph.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Графический дизайн сетей с <code>{ggraph}</code> и <code>{visNetwork}</code></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dracor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Анализ сетей и обнаружение сообществ</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./maps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Пространственные данные в R</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./leaflet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Интерактивные карты с <code>{leaflet}</code></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Регрессионный анализ</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multivar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Регрессионные модели: SVR</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Бинарная классификация</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./rf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Случайный лес 🌳</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multiclass.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Многоклассовая классификация</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dnn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Глубокое обучение</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./shiny.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Приложения Shiny</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./llm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">LLM в обработке и анализе данных</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Литература</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Содержание</h2>
+   
+  <ul>
+  <li><a href="#данные" id="toc-данные" class="nav-link active" data-scroll-target="#данные"><span class="header-section-number">12.1</span> Данные</a></li>
+  <li><a href="#эталон-дословные-цитаты" id="toc-эталон-дословные-цитаты" class="nav-link" data-scroll-target="#эталон-дословные-цитаты"><span class="header-section-number">12.2</span> Эталон: дословные цитаты</a></li>
+  <li><a href="#поиск-по-словам-векторы-tf-idf" id="toc-поиск-по-словам-векторы-tf-idf" class="nav-link" data-scroll-target="#поиск-по-словам-векторы-tf-idf"><span class="header-section-number">12.3</span> Поиск по словам: векторы tf-idf</a></li>
+  <li><a href="#поиск-по-векторам" id="toc-поиск-по-векторам" class="nav-link" data-scroll-target="#поиск-по-векторам"><span class="header-section-number">12.4</span> Поиск по векторам</a></li>
+  <li><a href="#проверка-по-эталону" id="toc-проверка-по-эталону" class="nav-link" data-scroll-target="#проверка-по-эталону"><span class="header-section-number">12.5</span> Проверка по эталону</a></li>
+  <li><a href="#что-векторы-находят-сверх-эталона" id="toc-что-векторы-находят-сверх-эталона" class="nav-link" data-scroll-target="#что-векторы-находят-сверх-эталона"><span class="header-section-number">12.6</span> Что векторы находят сверх эталона</a></li>
+  <li><a href="#поиск-по-описанию-сцены" id="toc-поиск-по-описанию-сцены" class="nav-link" data-scroll-target="#поиск-по-описанию-сцены"><span class="header-section-number">12.7</span> Поиск по описанию сцены</a></li>
+  <li><a href="#мотив-или-роман" id="toc-мотив-или-роман" class="nav-link" data-scroll-target="#мотив-или-роман"><span class="header-section-number">12.8</span> Мотив или роман?</a></li>
+  <li><a href="#своя-поисковая-база" id="toc-своя-поисковая-база" class="nav-link" data-scroll-target="#своя-поисковая-база"><span class="header-section-number">12.9</span> Своя поисковая база</a></li>
+  <li><a href="#что-мы-выяснили" id="toc-что-мы-выяснили" class="nav-link" data-scroll-target="#что-мы-выяснили"><span class="header-section-number">12.10</span> Что мы выяснили</a></li>
+  <li><a href="#самостоятельная-работа" id="toc-самостоятельная-работа" class="nav-link" data-scroll-target="#самостоятельная-работа"><span class="header-section-number">12.11</span> Самостоятельная работа</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Векторные представления текстов</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>В прошлом уроке мы строили векторы слов сами: считали соседей каждого слова в корпусе. Теперь вектором станет отрывок текста, и вектор мы получим от готовой модели. Зачем исследователю векторы отрывков? Чаще всего — для поиска: собрать в большом корпусе места определенного рода, чтобы потом их прочитать. На этом устроены «умные» поисковики, рекомендательные системы и чат-боты, которые отвечают по документам.</p>
+<p>Наш исследовательский вопрос: <strong>где романисты XIX в. цитируют и пересказывают Библию?</strong> Библия удобна тем, что ее часто цитируют дословно, а дословные цитаты можно найти надежно — по совпадающим цепочкам слов. Эти цитаты станут эталоном: мы знаем, где они стоят, и можем проверить, находит ли их поиск. А потом посмотрим, что поиск находит сверх эталона.</p>
+<p>Мы сравним два способа поиска — по словам и по векторам — на трех видах запроса: стих в переводе короля Якова (его и цитируют романисты), тот же стих в пересказе простым английским языком и тот же стих в Синодальном переводе на русский.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidytext)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="данные" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="данные"><span class="header-section-number">12.1</span> Данные</h2>
+<p>Корпус тот же, что в прошлом уроке: сто английских романов 1840–1920 гг. (ELTeC-eng). Для этого урока главы разрезаны на отрывки по 200 слов, а для каждого отрывка заранее посчитан вектор. Скачайте четыре файла (таблица глав <code>eltec_chapters.rds</code> у вас уже есть с прошлого урока).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>base_url <span class="ot">&lt;-</span> <span class="st">"https://github.com/locusclassicus/text_analysis/raw/refs/heads/main/data/"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"eltec_passages.rds"</span>, <span class="st">"eltec_vectors_256.rds"</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>           <span class="st">"bible.rds"</span>, <span class="st">"bible_quotes.rds"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">walk</span>(files, \(file) <span class="fu">download.file</span>(<span class="fu">str_c</span>(base_url, file),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">destfile =</span> <span class="fu">str_c</span>(<span class="st">"../data/"</span>, file), <span class="at">mode =</span> <span class="st">"wb"</span>))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Отрывки получены так: текст главы делится по пробелам, слова нумеруются, и каждые 200 слов идут в отдельный отрывок. Пунктуация и заглавные буквы сохраняются — модели они нужны. Последний отрывок главы обычно короче.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>passages <span class="ot">&lt;-</span> eltec <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, chapter, text) <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest_tokens</span>(token, text, <span class="at">token =</span> <span class="st">"regex"</span>, <span class="at">pattern =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">s+"</span>, <span class="at">to_lower =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">part =</span> (<span class="fu">row_number</span>() <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">%/%</span> <span class="dv">200</span>, <span class="at">.by =</span> <span class="fu">c</span>(id, chapter)) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">text =</span> <span class="fu">str_c</span>(token, <span class="at">collapse =</span> <span class="st">" "</span>), <span class="at">words =</span> <span class="fu">n</span>(),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> <span class="fu">c</span>(id, chapter, part)) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(words <span class="sc">&gt;=</span> <span class="dv">20</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">passage_id =</span> <span class="fu">row_number</span>(), <span class="at">.before =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>passages <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"../data/eltec_passages.rds"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>passages</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 62,425 × 6
+   passage_id id                chapter  part text                         words
+        &lt;int&gt; &lt;chr&gt;               &lt;int&gt; &lt;dbl&gt; &lt;chr&gt;                        &lt;int&gt;
+ 1          1 ENG18400_Trollope       1     0 "DESCRIPTION OF DOWLING LOD…   200
+ 2          2 ENG18400_Trollope       1     1 "that would bring it down a…   200
+ 3          3 ENG18400_Trollope       1     2 "indeed not a single inch o…   200
+ 4          4 ENG18400_Trollope       1     3 "the muses himself, and a u…   200
+ 5          5 ENG18400_Trollope       1     4 "exceedingly likely to prev…   200
+ 6          6 ENG18400_Trollope       1     5 "that she was on the whole …   200
+ 7          7 ENG18400_Trollope       1     6 "Matthew or her ladyship pa…   200
+ 8          8 ENG18400_Trollope       1     7 "more ways than one. It was…   200
+ 9          9 ENG18400_Trollope       1     8 "worshipper at the shrine o…   200
+10         10 ENG18400_Trollope       1     9 "as widely as possible. Aft…   200
+# ℹ 62,415 more rows</code></pre>
+</div>
+</div>
+<p>Сведения о романах возьмем из таблицы глав: <code>label</code> — фамилия автора и год.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>novels <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"../data/eltec_chapters.rds"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(id, label, title, year)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="эталон-дословные-цитаты" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="эталон-дословные-цитаты"><span class="header-section-number">12.2</span> Эталон: дословные цитаты</h2>
+<p>Тексты Библии взяты из открытой коллекции <a href="https://github.com/scrollmapper/bible_databases">scrollmapper/bible_databases</a>. В таблице <code>bible</code> каждый стих дан в трех переводах: король Яков (1769, именно этот текст знали романисты), Bible in Basic English (1949–1964, пересказ словарем из 850 простых слов) и Синодальный перевод (1876).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bible <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"../data/bible.rds"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>bible <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ref <span class="sc">==</span> <span class="st">"Mark 10:25"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(kjv, bbe, synodal) <span class="sc">|&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">"translation"</span>, <span class="at">values_to =</span> <span class="st">"text"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["translation"],"name":[1],"type":["chr"],"align":["left"]},{"label":["text"],"name":[2],"type":["chr"],"align":["left"]}],"data":[{"1":"kjv","2":"It is easier for a camel to go through the eye of a needle, than for a rich man to enter into the kingdom of God."},{"1":"bbe","2":"It is simpler for a camel to go through a needle's eye, than for a man of wealth to come into the kingdom of God."},{"1":"synodal","2":"Удобнее верблюду пройти сквозь игольные уши, нежели богатому войти в Царствие Божие."}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Как найти дословные цитаты? Так же, как в прошлом уроке мы строили окна: разрежем и Библию, и романы на цепочки из шести слов подряд (n-граммы) и оставим те цепочки из романа, которые есть в Библии. Попробуем на одном романе — «Наследнике Редклиффа» Шарлотты Йонг (1853).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>bible_ngrams <span class="ot">&lt;-</span> bible <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ref, kjv) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest_tokens</span>(ngram, kjv, <span class="at">token =</span> <span class="st">"ngrams"</span>, <span class="at">n =</span> <span class="dv">6</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">read_rds</span>(<span class="st">"../data/eltec_chapters.rds"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(id <span class="sc">==</span> <span class="st">"ENG18531_Yonge"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest_tokens</span>(ngram, text, <span class="at">token =</span> <span class="st">"ngrams"</span>, <span class="at">n =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(bible_ngrams, <span class="at">by =</span> <span class="st">"ngram"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(ngram, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 80 × 2
+   ngram                              n
+   &lt;chr&gt;                          &lt;int&gt;
+ 1 and at the end of the              2
+ 2 contrite heart o god thou wilt     2
+ 3 heart o god thou wilt not          2
+ 4 o god thou wilt not despise        2
+ 5 on the other side of the           2
+ 6 was in the midst of the            2
+ 7 a dog that he should do            1
+ 8 and when he returned he found      1
+ 9 as if it had been a                1
+10 away for he shall return no        1
+# ℹ 70 more rows</code></pre>
+</div>
+</div>
+<p>Среди совпадений есть обычные обороты (<em>on the other side of the</em>, <em>as if it had been a</em>), которые просто встречаются и в Библии, а есть настоящие цитаты: идущие подряд n-граммы <em>for in so doing thou shalt heap coals of fire on his head</em> — это Послание к Римлянам (12:20). Поэтому дальше совпавшие n-граммы, идущие в романе подряд, сливаются в одну цитату, и остаются только цитаты не короче 10 слов. Порог отсекает и некоторые настоящие цитаты: <em>contrite heart, O God, thou wilt not despise</em> (Пс 51:17) у Йонг — всего восемь совпадающих слов подряд. Для всех ста романов это сделано заранее (код — в <a href="https://github.com/locusclassicus/text_analysis/blob/main/helper_scripts/eltec-bible.R"><code>helper_scripts/eltec-bible.R</code></a>): каждой цитате приписан стих и номер отрывка, в котором она стоит.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>bible_quotes <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"../data/bible_quotes.rds"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>bible_quotes</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 152 × 6
+   passage_id id                 chapter ref                 words quote        
+        &lt;int&gt; &lt;chr&gt;                &lt;int&gt; &lt;chr&gt;               &lt;dbl&gt; &lt;chr&gt;        
+ 1       6751 ENG18460_Reynolds      186 Genesis 1:28           25 dominion ove…
+ 2      10616 ENG18480_Thackeray      50 I Samuel 2:19          19 mother made …
+ 3      13132 ENG18482_Gaskell        12 Luke 7:12              11 the only son…
+ 4      13178 ENG18482_Gaskell        14 Matthew 5:8            11 blessed are …
+ 5      13658 ENG18482_Gaskell        38 Psalms 103:9           13 he will not …
+ 6      13866 ENG18490_Skene          14 Proverbs 21:30         11 there is no …
+ 7      13866 ENG18490_Skene          14 Proverbs 28:9          15 he that turn…
+ 8      14235 ENG18510_Kingsley        7 Mark 12:25             13 they neither…
+ 9      14325 ENG18510_Kingsley       11 Luke 14:23             13 go out into …
+10      14365 ENG18510_Kingsley       13 I Corinthians 15:32    10 let us eat a…
+# ℹ 142 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>bible_quotes <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">quotes =</span> <span class="fu">n</span>(), <span class="at">novels =</span> <span class="fu">n_distinct</span>(id), <span class="at">verses =</span> <span class="fu">n_distinct</span>(ref))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["quotes"],"name":[1],"type":["int"],"align":["right"]},{"label":["novels"],"name":[2],"type":["int"],"align":["right"]},{"label":["verses"],"name":[3],"type":["int"],"align":["right"]}],"data":[{"1":"152","2":"32","3":"140"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Чаще всего цитируют Евангелие от Матфея и Псалтырь.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>bible_quotes <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">book =</span> <span class="fu">str_remove</span>(ref, <span class="st">" </span><span class="sc">\\</span><span class="st">d+:</span><span class="sc">\\</span><span class="st">d+$"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(book, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">8</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["book"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"Matthew","2":"26"},{"1":"Luke","2":"12"},{"1":"Psalms","2":"10"},{"1":"Isaiah","2":"9"},{"1":"Job","2":"9"},{"1":"I Corinthians","2":"8"},{"1":"I John","2":"8"},{"1":"John","2":"7"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Наш эталон неполон: в нем нет цитат короче 10 слов, цитат по другим переводам и неточных цитат по памяти. Но все, что в нем есть, — настоящие цитаты. Этого достаточно, чтобы проверить поиск: если поиск по стиху не находит отрывок, где этот стих процитирован дословно, с ним что-то не так.</p>
+</section>
+<section id="поиск-по-словам-векторы-tf-idf" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="поиск-по-словам-векторы-tf-idf"><span class="header-section-number">12.3</span> Поиск по словам: векторы tf-idf</h2>
+<p>Чтобы сравнивать два поиска честно, устроим и поиск по словам как поиск по векторам — только векторы будут другие. В прошлом уроке вектором слова были его соседи. Здесь вектором отрывка будут его слова: каждое слово словаря — одно измерение, а значение — вес слова в отрывке по <strong>tf-idf</strong>. Эта мера знакома вам по главе <a href="./tokenize.html">«Токенизация и лемматизация»</a>: вес тем больше, чем чаще слово в отрывке и чем реже в корпусе. Почти все значения такого вектора — нули (в отрывке из 200 слов встречается сотня-другая слов из словаря в десятки тысяч), поэтому, как и в прошлом уроке, храним только ненулевые значения в длинной таблице «отрывок — слово — значение».</p>
+<p>Посчитаем векторы всех отрывков. Это займет около минуты.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>tfidf_space <span class="ot">&lt;-</span> passages <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(passage_id, text) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest_tokens</span>(word, text) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(passage_id, word) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_tf_idf</span>(word, passage_id, n)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># idf каждого слова понадобится для запросов</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>idf <span class="ot">&lt;-</span> tfidf_space <span class="sc">|&gt;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(word, idf)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>tfidf_space <span class="ot">&lt;-</span> tfidf_space <span class="sc">|&gt;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">value =</span> tf_idf <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(tf_idf<span class="sc">^</span><span class="dv">2</span>)), <span class="at">.by =</span> passage_id) <span class="sc">|&gt;</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(passage_id, word, value)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Последний шаг — деление на длину вектора. Косинус — это сумма произведений координат, деленная на произведение длин двух векторов. Если заранее разделить каждый вектор на его длину, длины станут равны 1 и знаменатель исчезнет: косинус превратится в простую сумму произведений. Тот же прием мы использовали в прошлом уроке в функции <code>nearest()</code>.</p>
+<p>Запрос превращаем в вектор так же: частота слова в запросе, умноженная на его idf в корпусе, и деление на длину. Слова, которых нет в корпусе, отбрасываются. Поиск — косинус между вектором запроса и векторами всех отрывков. Слова, которых нет в запросе, дают в сумму произведений ноль, поэтому достаточно перемножить значения общих слов — их и оставляет <code>inner_join()</code>. Функция <code>show_results()</code> добавляет название романа, начало отрывка и отмечает, есть ли в отрывке цитата из эталона.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>embed_tfidf <span class="ot">&lt;-</span> <span class="cf">function</span>(query) {</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">text =</span> query) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unnest_tokens</span>(word, text) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(word) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(idf, <span class="at">by =</span> <span class="st">"word"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">value =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n) <span class="sc">*</span> idf,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">value =</span> value <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(value<span class="sc">^</span><span class="dv">2</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(word, value)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>search_words <span class="ot">&lt;-</span> <span class="cf">function</span>(query, <span class="at">n =</span> <span class="dv">10</span>) {</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  tfidf_space <span class="sc">|&gt;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(<span class="fu">embed_tfidf</span>(query), <span class="at">by =</span> <span class="st">"word"</span>, <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_query"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">score =</span> <span class="fu">sum</span>(value <span class="sc">*</span> value_query), <span class="at">.by =</span> passage_id) <span class="sc">|&gt;</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_max</span>(score, <span class="at">n =</span> n, <span class="at">with_ties =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>show_results <span class="ot">&lt;-</span> <span class="cf">function</span>(results, <span class="at">width =</span> <span class="dv">80</span>) {</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  results <span class="sc">|&gt;</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(passages, <span class="at">by =</span> <span class="st">"passage_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(novels, <span class="at">by =</span> <span class="st">"id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">quote =</span> passage_id <span class="sc">%in%</span> bible_quotes<span class="sc">$</span>passage_id,</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">text =</span> <span class="fu">str_trunc</span>(text, width)) <span class="sc">|&gt;</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(label, score, quote, text)</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Ищем стих о верблюде и игольном ушке в переводе короля Якова.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>camel <span class="ot">&lt;-</span> bible <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ref <span class="sc">==</span> <span class="st">"Mark 10:25"</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">search_words</span>(camel<span class="sc">$</span>kjv) <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_results</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 4
+   label         score quote text                                               
+   &lt;chr&gt;         &lt;dbl&gt; &lt;lgl&gt; &lt;chr&gt;                                              
+ 1 Oliphant 1870 0.223 TRUE  "for lack of national heart-faith. I tell you this…
+ 2 Kingsley 1851 0.163 FALSE "struggling with some great purpose,—to feel that …
+ 3 Ouida 1883    0.133 FALSE "but nascent, was with her; for she fell asleep in…
+ 4 Ouida 1883    0.129 FALSE "strains his, to see the face of a God who never l…
+ 5 Dickens 1853  0.129 FALSE "away. It was not too late to hear them, for it wa…
+ 6 Ouida 1883    0.120 FALSE "seemed to her that all mercy lay in her father’s …
+ 7 Doyle 1890    0.120 FALSE "us, Small,' said Athelney Jones sternly; 'if you …
+ 8 Clive 1860    0.117 FALSE "in front of the great tree, and with humble eyes …
+ 9 Fowler 1900   0.113 FALSE "wretch I was before the Academy soirée? Not I.\" …
+10 Dickens 1848  0.113 FALSE "very long since any voice of sympathy had made sa…</code></pre>
+</div>
+</div>
+<p>На первом месте — отрывок из романа Маргарет Олифант «Piccadilly» (1870), где этот стих процитирован.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+На заметку
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Поисковые системы обычно используют уточненный вариант tf-idf — BM25 <span class="citation" data-cites="robertson2009">(<a href="references.html#ref-robertson2009">Robertson and Zaragoza 2009</a>)</span>. В нем каждое следующее повторение слова в отрывке прибавляет к весу все меньше, а длинные отрывки немного штрафуются. На дословных цитатах BM25 точнее нашего tf-idf. Такой поиск встроен, например, в пакет <code>{ragnar}</code>; мы попробуем его в конце главы.</p>
+</div>
+</div>
+</section>
+<section id="поиск-по-векторам" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="поиск-по-векторам"><span class="header-section-number">12.4</span> Поиск по векторам</h2>
+<p>Вектор отрывка нам даст модель <strong>EmbeddingGemma</strong> <span class="citation" data-cites="vera2025">(<a href="references.html#ref-vera2025"><span class="nocase">Schechter Vera et al.</span> 2025</a>)</span>. Это небольшая модель (300 млн параметров), которая работает на обычном компьютере через Ollama. Она обучена на текстах на ста с лишним языках, в том числе на русском, и умеет превращать текст до 2048 токенов в вектор из 768 чисел так, чтобы близкие по смыслу тексты получали близкие векторы.</p>
+<p>Модель различает запрос и документ: перед текстом документа ставится <code>title: none | text:</code>, перед поисковым запросом — <code>task: search result | query:</code>. Векторы отрывков посчитаны заранее с префиксом документа (код — в <a href="https://github.com/locusclassicus/text_analysis/blob/main/helper_scripts/eltec-passages.R"><code>helper_scripts/eltec-passages.R</code></a>, около полутора часов); векторы запросов будем считать сами. Для этого нужна запущенная Ollama с моделью (<code>ollama pull embeddinggemma</code> в терминале) и пакет <code>{ragnar}</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>test_vector <span class="ot">&lt;-</span> ragnar<span class="sc">::</span><span class="fu">embed_ollama</span>(<span class="st">"test"</span>, <span class="at">model =</span> <span class="st">"embeddinggemma"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(test_vector)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]   1 768</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">sum</span>(test_vector<span class="sc">^</span><span class="dv">2</span>))          <span class="co"># длина всего вектора</span></span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">sum</span>(test_vector[<span class="dv">1</span><span class="sc">:</span><span class="dv">256</span>]<span class="sc">^</span><span class="dv">2</span>))   <span class="co"># длина первых 256 чисел</span></span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6824525</code></pre>
+</div>
+</div>
+<p>Модель отдает векторы уже длины 1 — это та же нормализация, что мы сделали для tf-idf, — так что косинус между ними равен сумме произведений.</p>
+<p>В файле с векторами отрывков на отрывок приходится не 768, а 256 чисел. EmbeddingGemma обучена так, что первые 256 чисел вектора сами по себе — хороший, хотя и более грубый вектор (это называется Matryoshka Representation Learning); так файл помещается в репозиторий. С векторами запросов поступим так же: возьмем первые 256 чисел. Но длина укороченного вектора уже меньше 1, и у разных текстов разная. Поэтому, отрезав 256 чисел, мы снова делим вектор на его длину — иначе сумма произведений перестанет быть косинусом. Векторы отрывков в файле уже укорочены и нормализованы так же.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>vectors <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"../data/eltec_vectors_256.rds"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(vectors)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 62425   256</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>normalize_rows <span class="ot">&lt;-</span> \(m) m <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">rowSums</span>(m<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>embed_query <span class="ot">&lt;-</span> <span class="cf">function</span>(query) {</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  ragnar<span class="sc">::</span><span class="fu">embed_ollama</span>(<span class="fu">str_c</span>(<span class="st">"task: search result | query: "</span>, query),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>                       <span class="at">model =</span> <span class="st">"embeddinggemma"</span>)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">256</span>, drop <span class="ot">=</span> <span class="cn">FALSE</span>] <span class="sc">|&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">normalize_rows</span>()</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>В прошлом уроке векторы хранились в длинной таблице «объект — измерение — значение». Для 62 тысяч отрывков по 256 чисел это 16 млн строк, поэтому здесь векторы лежат в матрице: строка — отрывок (в том же порядке, что в <code>passages</code>), столбец — измерение. Все строки имеют длину 1, а значит, косинус между запросом и отрывком — это просто сумма произведений их координат. Умножение матрицы на вектор (<code>%*%</code>) считает такую сумму сразу для всех отрывков.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>search_vectors <span class="ot">&lt;-</span> <span class="cf">function</span>(query_vector, <span class="at">n =</span> <span class="dv">10</span>) {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">passage_id =</span> passages<span class="sc">$</span>passage_id,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">score =</span> <span class="fu">as.vector</span>(vectors <span class="sc">%*%</span> query_vector)) <span class="sc">|&gt;</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_max</span>(score, <span class="at">n =</span> n, <span class="at">with_ties =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Тот же стих — поиском по векторам.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">embed_query</span>(camel<span class="sc">$</span>kjv)[<span class="dv">1</span>, ] <span class="sc">|&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">search_vectors</span>() <span class="sc">|&gt;</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_results</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 4
+   label         score quote text                                               
+   &lt;chr&gt;         &lt;dbl&gt; &lt;lgl&gt; &lt;chr&gt;                                              
+ 1 Mallock 1877  0.514 FALSE a life of wisdom is, of course, only for the few. …
+ 2 Eliot 1866    0.510 FALSE man may be better trained to all the best function…
+ 3 Harraden 1893 0.488 FALSE are broken-hearted yourself, you may save others f…
+ 4 Ouida 1883    0.488 FALSE had been taken to the saints he had striven with a…
+ 5 Eliot 1866    0.486 FALSE for the world may be—whether great or small—I am a…
+ 6 Kingsley 1851 0.484 FALSE charm any living soul he likes to his will, as a s…
+ 7 Ouida 1883    0.480 FALSE a breadth of sand, a woman’s face, and under his h…
+ 8 Skene 1849    0.479 FALSE he devoured widows’ houses, and made the orphan de…
+ 9 Oliphant 1870 0.470 FALSE as well as to an individual?—and if not, how does …
+10 Ouida 1883    0.467 FALSE might have found some to fill it for him no doubt.…</code></pre>
+</div>
+</div>
+<p>Отрывок с цитатой в первую десятку не попал. Зато нашлись рассуждения о богатстве и бедности: у Мэллока в «The New Republic» (1877), у Джордж Элиот в «Felix Holt» (1866). Поиск по словам нашел слова стиха, поиск по векторам — то, о чем стих. Насколько это меняет дело, покажет проверка на всех цитатах.</p>
+</section>
+<section id="проверка-по-эталону" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="проверка-по-эталону"><span class="header-section-number">12.5</span> Проверка по эталону</h2>
+<p>Теперь проверим оба поиска на всех цитатах. Для каждой цитаты ищем ее стих в трех переводах и смотрим, попал ли отрывок с цитатой в первые 10 результатов. Синодальный перевод местами нумерует стихи иначе, чем английские переводы (особенно в Псалтыри), поэтому русские запросы возьмем только для Нового Завета.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>new_testament <span class="ot">&lt;-</span> bible <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(book) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="fu">which</span>(book <span class="sc">==</span> <span class="st">"Matthew"</span>)<span class="sc">:</span><span class="fu">n</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(book)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>queries <span class="ot">&lt;-</span> bible_quotes <span class="sc">|&gt;</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(bible, <span class="at">by =</span> <span class="st">"ref"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">synodal =</span> <span class="fu">if_else</span>(book <span class="sc">%in%</span> new_testament, synodal, <span class="cn">NA</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(kjv, bbe, synodal), <span class="at">names_to =</span> <span class="st">"translation"</span>, <span class="at">values_to =</span> <span class="st">"query"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(query)) <span class="sc">|&gt;</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(passage_id, ref, translation, query)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>queries <span class="sc">|&gt;</span></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(translation)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["translation"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"bbe","2":"151"},{"1":"kjv","2":"152"},{"1":"synodal","2":"94"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Векторы всех запросов считаем одним вызовом (около минуты), а потом для каждого запроса выполняем оба поиска. <code>%in%</code> проверяет, есть ли отрывок с цитатой среди найденных.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>query_vectors <span class="ot">&lt;-</span> <span class="fu">embed_query</span>(queries<span class="sc">$</span>query)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>checks <span class="ot">&lt;-</span> queries <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">by_words =</span> <span class="fu">map2_lgl</span>(query, passage_id,</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>                        \(q, p) p <span class="sc">%in%</span> <span class="fu">search_words</span>(q)<span class="sc">$</span>passage_id),</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">by_vectors =</span> <span class="fu">map2_lgl</span>(<span class="fu">seq_along</span>(query), passage_id,</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>                          \(i, p) p <span class="sc">%in%</span> <span class="fu">search_vectors</span>(query_vectors[i, ])<span class="sc">$</span>passage_id)</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>recall <span class="ot">&lt;-</span> checks <span class="sc">|&gt;</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">by_words =</span> <span class="fu">mean</span>(by_words), <span class="at">by_vectors =</span> <span class="fu">mean</span>(by_vectors),</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> translation)</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>recall</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["translation"],"name":[1],"type":["chr"],"align":["left"]},{"label":["by_words"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["by_vectors"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"kjv","2":"0.7894737","3":"0.3618421"},{"1":"bbe","2":"0.3443709","3":"0.2781457"},{"1":"synodal","2":"0.0000000","3":"0.1914894"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Поиск по словам находит большинство дословных цитат (79%). Но стоит пересказать стих другими словами, и он находит только 34%, а по-русски — ничего: в английских отрывках нет русских слов.</p>
+<p>Поиск по векторам на дословных цитатах заметно слабее (36%). Цитата в 10–15 слов — лишь малая часть отрывка в 200 слов, а вектор отрывка говорит прежде всего о том, о чем весь отрывок. Зато векторы гораздо меньше теряют при смене перевода: по пересказу — 28%, по-русски — 19%. Вот запросы, по которым отрывок с цитатой нашли векторы, но не слова:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>checks <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(by_vectors, <span class="sc">!</span>by_words) <span class="sc">|&gt;</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ref, translation, query)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["ref"],"name":[1],"type":["chr"],"align":["left"]},{"label":["translation"],"name":[2],"type":["chr"],"align":["left"]},{"label":["query"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"I Samuel 2:19","2":"bbe","3":"And his mother made him a little robe and took it to him every year when she came with her husband for the year's offering."},{"1":"Luke 14:23","2":"bbe","3":"And the lord said to the servant, Go out into the roads and the fields, and make them come in, so that my house may be full."},{"1":"Mark 13:37","2":"bbe","3":"And what I say to you, I say to all, Keep watch."},{"1":"I Corinthians 9:24","2":"bbe","3":"Do you not see that in a running competition all take part, but only one gets the reward? So let your minds be fixed on the reward."},{"1":"Ephesians 6:8","2":"bbe","3":"In the knowledge that for every good thing anyone does, he will have his reward from the Lord, If he is a servant or if he is free."},{"1":"Ephesians 6:8","2":"synodal","3":"зная, что каждый получит от Господа по мере добра, которое он сделал, раб ли, или свободный."},{"1":"Ephesians 6:9","2":"synodal","3":"И вы, господа, поступайте с ними так же, умеряя строгость, зная, что и над вами самими и над ними есть на небесах Господь, у Которого нет лицеприятия."},{"1":"Matthew 5:19","2":"synodal","3":"Итак, кто нарушит одну из заповедей сих малейших и научит так людей, тот малейшим наречется в Царстве Небесном; а кто сотворит и научит, тот великим наречется в Царстве Небесном."},{"1":"Matthew 5:19","2":"synodal","3":"Итак, кто нарушит одну из заповедей сих малейших и научит так людей, тот малейшим наречется в Царстве Небесном; а кто сотворит и научит, тот великим наречется в Царстве Небесном."},{"1":"Acts 7:59","2":"synodal","3":"и побивали камнями Стефана, который молился и говорил: Господи Иисусе! приими дух мой."},{"1":"Matthew 5:46","2":"synodal","3":"Ибо если вы будете любить любящих вас, какая вам награда? Не то же ли делают и мытари?"},{"1":"Matthew 5:19","2":"bbe","3":"Whoever then goes against the smallest of these laws, teaching men to do the same, will be named least in the kingdom of heaven; but he who keeps the laws, teaching others to keep them, will be named great in the kingdom of heaven."},{"1":"Revelation of John 21:23","2":"synodal","3":"И город не имеет нужды ни в солнце, ни в луне для освещения своего, ибо слава Божия осветила его, и светильник его — Агнец."},{"1":"Revelation of John 21:3","2":"synodal","3":"И услышал я громкий голос с неба, говорящий: се, скиния Бога с человеками, и Он будет обитать с ними; они будут Его народом, и Сам Бог с ними будет Богом их."},{"1":"Revelation of John 21:4","2":"bbe","3":"And he will put an end to all their weeping; and there will be no more death, or sorrow, or crying, or pain; for the first things have come to an end."},{"1":"Revelation of John 21:4","2":"synodal","3":"И отрет Бог всякую слезу с очей их, и смерти не будет уже; ни плача, ни вопля, ни болезни уже не будет, ибо прежнее прошло."},{"1":"Matthew 18:10","2":"synodal","3":"Смотрите, не презирайте ни одного из малых сих; ибо говорю вам, что Ангелы их на небесах всегда видят лице Отца Моего Небесного."},{"1":"II Corinthians 12:6","2":"bbe","3":"For if I had a desire to take credit to myself, it would not be foolish, for I would be saying what is true: but I will not, for fear that I might seem to any man more than he sees me to be, or has word from me that I am."},{"1":"II Corinthians 12:6","2":"synodal","3":"Впрочем, если захочу хвалиться, не буду неразумен, потому что скажу истину; но я удерживаюсь, чтобы кто не подумал о мне более, нежели сколько во мне видит или слышит от меня."},{"1":"Matthew 23:3","2":"bbe","3":"All things, then, which they give you orders to do, these do and keep: but do not take their works as your example, for they say and do not."},{"1":"Matthew 23:3","2":"synodal","3":"итак все, что они велят вам соблюдать, соблюдайте и делайте; по делам же их не поступайте, ибо они говорят, и не делают:"},{"1":"Matthew 6:5","2":"kjv","3":"And when thou prayest, thou shalt not be as the hypocrites are: for they love to pray standing in the synagogues and in the corners of the streets, that they may be seen of men. Verily I say unto you, They have their reward."},{"1":"Revelation of John 3:17","2":"kjv","3":"Because thou sayest, I am rich, and increased with goods, and have need of nothing; and knowest not that thou art wretched, and miserable, and poor, and blind, and naked:"},{"1":"Romans 14:10","2":"kjv","3":"But why dost thou judge thy brother? or why dost thou set at nought thy brother? for we shall all stand before the judgment seat of Christ."},{"1":"Matthew 5:46","2":"kjv","3":"For if ye love them which love you, what reward have ye? do not even the publicans the same?"},{"1":"Matthew 5:46","2":"synodal","3":"Ибо если вы будете любить любящих вас, какая вам награда? Не то же ли делают и мытари?"},{"1":"II Kings 8:13","2":"kjv","3":"And Hazael said, But what, is thy servant a dog, that he should do this great thing? And Elisha answered, The Lord hath shewed me that thou shalt be king over Syria."},{"1":"Matthew 10:33","2":"kjv","3":"But whosoever shall deny me before men, him will I also deny before my Father which is in heaven."},{"1":"Matthew 10:33","2":"bbe","3":"But if anyone says before men that he has no knowledge of me, I will say that I have no knowledge of him before my Father in heaven."},{"1":"Deuteronomy 30:11","2":"kjv","3":"For this commandment which I command thee this day, it is not hidden from thee, neither is it far off."},{"1":"Deuteronomy 30:19","2":"bbe","3":"Let heaven and earth be my witnesses against you this day that I have put before you life and death, a blessing and a curse: so take life for yourselves and for your seed:"},{"1":"Deuteronomy 30:20","2":"bbe","3":"In loving the Lord your God, hearing his voice and being true to him: for he is your life and by him will your days be long: so that you may go on living in the land which the Lord gave by an oath to your fathers, Abraham, Isaac and Jacob."},{"1":"Isaiah 61:1","2":"bbe","3":"The spirit of the Lord is on me, because I am marked out by him to give good news to the poor; he has sent me to make the broken-hearted well, to say that the prisoners will be made free, and that those in chains will see the light again;"},{"1":"Isaiah 61:1","2":"bbe","3":"The spirit of the Lord is on me, because I am marked out by him to give good news to the poor; he has sent me to make the broken-hearted well, to say that the prisoners will be made free, and that those in chains will see the light again;"},{"1":"Isaiah 61:2","2":"bbe","3":"To give knowledge that the year of the Lord's good pleasure has come, and the day of punishment from our God; to give comfort to all who are sad;"},{"1":"I John 3:1","2":"bbe","3":"See what great love the Father has given us in naming us the children of God; and such we are. For this reason the world does not see who we are, because it did not see who he was."},{"1":"I John 3:1","2":"synodal","3":"Смотрите, какую любовь дал нам Отец, чтобы нам называться и быть детьми Божиими. Мир потому не знает нас, что не познал Его."},{"1":"I John 3:2","2":"bbe","3":"My loved ones, now we are children of God, and at present it is not clear what we are to be. We are certain that at his revelation we will be like him; for we will see him as he is."},{"1":"I John 3:2","2":"synodal","3":"Возлюбленные! мы теперь дети Божии; но еще не открылось, что будем. Знаем только, что, когда откроется, будем подобны Ему, потому что увидим Его, как Он есть."},{"1":"I John 3:11","2":"kjv","3":"For this is the message that ye heard from the beginning, that we should love one another."},{"1":"I John 3:11","2":"synodal","3":"Ибо таково благовествование, которое вы слышали от начала, чтобы мы любили друг друга,"},{"1":"I John 3:14","2":"bbe","3":"We are conscious that we have come out of death into life because of our love for the brothers. He who has no love is still in death."},{"1":"I John 3:14","2":"synodal","3":"Мы знаем, что мы перешли из смерти в жизнь, потому что любим братьев; не любящий брата пребывает в смерти."},{"1":"John 11:25","2":"bbe","3":"Jesus said to her, I am myself that day and that life; he who has faith in me will have life even if he is dead;"},{"1":"John 11:25","2":"synodal","3":"Иисус сказал ей: Я есмь воскресение и жизнь; верующий в Меня, если и умрет, оживет."}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Вывод для исследователя: дословные цитаты надежнее искать по словам, а еще лучше — по совпадающим n-граммам, как мы строили эталон. Пересказ и перевод можно искать по векторам. Многое при этом теряется, но отчасти потому, что наши отрывки для такой задачи крупноваты: цитата в 15 слов — меньше десятой части отрывка в 200 слов. Чем короче отрывок, тем больше в его векторе от самой цитаты; это можно проверить на базе из коротких отрывков в конце главы. И любой поиск стоит проверить на эталоне, пусть небольшом: без него мы не знаем, сколько поиск пропускает.</p>
+</section>
+<section id="что-векторы-находят-сверх-эталона" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="что-векторы-находят-сверх-эталона"><span class="header-section-number">12.6</span> Что векторы находят сверх эталона</h2>
+<p>Эталон говорит, что поиск пропустил, но не говорит, что он нашел помимо эталона. Возьмем стих из Книги Руфи, который до сих пор звучит в свадебных клятвах: «куда ты пойдешь, туда и я пойду».</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>ruth <span class="ot">&lt;-</span> bible <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ref <span class="sc">==</span> <span class="st">"Ruth 1:16"</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>ruth<span class="sc">$</span>kjv</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "And Ruth said, Intreat me not to leave thee, or to return from following after thee: for whither thou goest, I will go; and where thou lodgest, I will lodge: thy people shall be my people, and thy God my God:"</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">embed_query</span>(ruth<span class="sc">$</span>kjv)[<span class="dv">1</span>, ] <span class="sc">|&gt;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">search_vectors</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_results</span>(<span class="at">width =</span> <span class="dv">100</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 4
+  label          score quote text                                               
+  &lt;chr&gt;          &lt;dbl&gt; &lt;lgl&gt; &lt;chr&gt;                                              
+1 Eliot 1866     0.525 FALSE "church member.\" \"Farewell, Mistress Holt, farew…
+2 Barry 1887     0.509 FALSE "hand, one last resource there was which left the …
+3 Morris 1897    0.504 FALSE "leave thee; and I, and Arthur my brother, we shal…
+4 Morris 1897    0.491 FALSE "from the felons who had mastered you. And I have …
+5 Broughton 1887 0.479 FALSE "have been made of to have held out all those four…</code></pre>
+</div>
+</div>
+<p>Дословная цитата из эталона (в романе Кингсли «Yeast», 1851) оказалась далеко за пределами первой пятерки. Зато третье и четвертое места заняли два соседних отрывка из романа Уильяма Морриса <em>The Water of the Wondrous Isles</em> (1897). Найдем второй из них по словам героя.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>passages <span class="sc">|&gt;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(text, <span class="st">"thy people should be my people"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(text) <span class="sc">|&gt;</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str_wrap</span>(<span class="at">width =</span> <span class="dv">90</span>) <span class="sc">|&gt;</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>from the felons who had mastered you. And I have sworn unto her that I would never wholly
+sunder me from her; and how shall I break mine oath and grieve her, even had I the will
+thereto, as God wot I have not? And she wept therewith. But Hugh kissed her and said:
+Birdalone, my dear, why weepest thou? Didst thou not hear my word, that thy people should
+be my people, and thy land my land, and that whither thou goest I will go? Dost thou not
+trow me then? Or how deemest thou I may tear thy friend Viridis from thee, when she hath
+just found thee? But tell me, hast thou in thy mind any dwelling-place other than this?
+Yea, she said: I may not depart very far from this forest of Evilshaw lest I grieve my
+wisdom-mother overmuch. But if one go westward through the wood, he shall happen at last,
+when he cometh forth of it, on a good town hight Utterhay, which lieth on the very edge
+thereof. There was I born, and there also I look to find three dear and trusty friends to
+whom I owe return of their much kindness.</code></pre>
+</div>
+</div>
+<p>Хью обещает Бёрдалоун: <em>thy people should be my people, and thy land my land, and that whither thou goest I will go</em>. Это пересказ того же стиха, и в эталон он не попал: дословно с Библией совпадают только шесть слов подряд (<em>whither thou goest I will go</em>), а наш порог — десять. Векторы нашли аллюзию, которую пропустил эталон.</p>
+<p>Остальные находки другого рода: у Джордж Элиот священник прощается с упрямой прихожанкой и вспоминает библейскую Сарру, у Барри героиня требует, чтобы ее отпустили, у Броутон влюбленные спорят о браке. Вектор находит то, о чем говорит стих, — верность, расставание, союз, — и не отличает аллюзию от сцены на ту же тему. Отличить их может только читатель.</p>
+</section>
+<section id="поиск-по-описанию-сцены" class="level2" data-number="12.7">
+<h2 data-number="12.7" class="anchored" data-anchor-id="поиск-по-описанию-сцены"><span class="header-section-number">12.7</span> Поиск по описанию сцены</h2>
+<p>Запрос не обязан быть цитатой. Опишем сцену своими словами — например, по-русски.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">embed_query</span>(<span class="st">"буря на море, корабль разбивается, люди тонут"</span>)[<span class="dv">1</span>, ] <span class="sc">|&gt;</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">search_vectors</span>() <span class="sc">|&gt;</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_results</span>(<span class="at">width =</span> <span class="dv">120</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 4
+   label        score quote text                                                
+   &lt;chr&gt;        &lt;dbl&gt; &lt;lgl&gt; &lt;chr&gt;                                               
+ 1 Aguilar 1847 0.624 FALSE at first, and then bursting into that awful gale, w…
+ 2 Reade 1863   0.600 FALSE At eight bells in the first watch it began to thund…
+ 3 Aguilar 1847 0.587 FALSE for sound, silence almost portentous reigned. A hug…
+ 4 Reade 1863   0.580 FALSE launched incessantly on deck, not only drenching Do…
+ 5 Reade 1863   0.573 FALSE water is.” At this moment, with a report like a can…
+ 6 Reade 1863   0.567 FALSE much reason to fear it would turn too late for them…
+ 7 Nesbit 1906  0.561 FALSE height, a wave that looked like a mountain—a wave r…
+ 8 Reade 1863   0.556 FALSE his pocket and the bladder peeping out: put the log…
+ 9 Reade 1863   0.554 FALSE “ON deck for your lives!” cried Dodd, forgetting in…
+10 Reade 1863   0.553 FALSE he just drooped his port; but, not to deviate from …</code></pre>
+</div>
+</div>
+<p>Русский запрос нашел английские сцены кораблекрушения: в романе Чарльза Рида <em>Hard Cash</em> (1863) и в <em>Home Influence</em> Грейс Агилар (1847). Так проще всего собрать по корпусу сцены одного типа. Но заметьте: большинство находок взято из одного романа, где буре и кораблекрушению отведено несколько глав.</p>
+</section>
+<section id="мотив-или-роман" class="level2" data-number="12.8">
+<h2 data-number="12.8" class="anchored" data-anchor-id="мотив-или-роман"><span class="header-section-number">12.8</span> Мотив или роман?</h2>
+<p>Поиск можно запустить и от отрывка: найти «еще похожие». Так работают рекомендательные системы. Возьмем отрывки с библейскими цитатами и для каждого найдем десять ближайших отрывков по словам и по векторам. Какая доля соседей взята из того же романа?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>same_novel_share <span class="ot">&lt;-</span> <span class="cf">function</span>(neighbors, source_id) {</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  neighbors <span class="sc">|&gt;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(<span class="fu">select</span>(passages, passage_id, id), <span class="at">by =</span> <span class="st">"passage_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">share =</span> <span class="fu">mean</span>(id <span class="sc">==</span> source_id)) <span class="sc">|&gt;</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pull</span>(share)</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>quote_passages <span class="ot">&lt;-</span> passages <span class="sc">|&gt;</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(passage_id <span class="sc">%in%</span> bible_quotes<span class="sc">$</span>passage_id)</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>neighbors_check <span class="ot">&lt;-</span> quote_passages <span class="sc">|&gt;</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">by_words =</span> <span class="fu">map2_dbl</span>(text, id, \(t, novel) {</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">search_words</span>(t, <span class="at">n =</span> <span class="dv">11</span>) <span class="sc">|&gt;</span></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">slice</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span>                <span class="co"># первый сосед — сам отрывок</span></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">same_novel_share</span>(novel)</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>    }),</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">by_vectors =</span> <span class="fu">map2_dbl</span>(passage_id, id, \(p, novel) {</span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">search_vectors</span>(vectors[p, ], <span class="at">n =</span> <span class="dv">11</span>) <span class="sc">|&gt;</span></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>        <span class="fu">slice</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>        <span class="fu">same_novel_share</span>(novel)</span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>neighbors_share <span class="ot">&lt;-</span> neighbors_check <span class="sc">|&gt;</span></span>
+<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">by_words =</span> <span class="fu">mean</span>(by_words), <span class="at">by_vectors =</span> <span class="fu">mean</span>(by_vectors))</span>
+<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a>neighbors_share</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["by_words"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["by_vectors"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"0.5923077","2":"0.7264957"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>При поиске по словам из того же романа взято 59% соседей, по векторам — 73%. «Еще похожие» обычно оказываются тем же романом. Отрывок несет в себе имена героев, место действия, манеру рассказчика — все, что отличает этот роман от других, и векторы видят это даже лучше, чем слова. Короткое описание сцены, напротив, сводит вместе разные романы.</p>
+<p>Значит, одна и та же модель работает то как инструмент атрибуции (чей это текст?), то как тематический поиск (о чем он?), то как поиск по смыслу (где сказано то же самое?). Это зависит от того, какую единицу мы берем, что подаем на вход и с чем сравниваем. В прошлом уроке мы видели то же на словах: окно ±1 дает соседей-синонимов, окно размером с главу — соседей по теме. Граница между стилометрией, тематическим моделированием и семантическим анализом проходит не между методами, а между настройками.</p>
+</section>
+<section id="своя-поисковая-база" class="level2" data-number="12.9">
+<h2 data-number="12.9" class="anchored" data-anchor-id="своя-поисковая-база"><span class="header-section-number">12.9</span> Своя поисковая база</h2>
+<p>До сих пор отрывки и векторы лежали у нас в таблицах R. В приложениях их хранят в базе данных: векторы не нужно пересчитывать, а базу не нужно целиком загружать в память. Соберем небольшую базу DuckDB с помощью пакета <a href="https://ragnar.tidyverse.org/"><code>{ragnar}</code></a> — того самого, из которого мы брали <code>embed_ollama()</code>. Возьмем один короткий роман, «Fern’s Hollow» Хесбы Стреттон (1864): в нем больше всего библейских цитат. Нарежем его на отрывки по 50 слов — в таком отрывке цитата займет заметную часть. Размер отрывка зададим отдельной переменной, чтобы его было легко поменять.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ragnar)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>chunk_size <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>fern_chunks <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"../data/eltec_chapters.rds"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(id <span class="sc">==</span> <span class="st">"ENG18641_Stretton"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(chapter, text) <span class="sc">|&gt;</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest_tokens</span>(token, text, <span class="at">token =</span> <span class="st">"regex"</span>, <span class="at">pattern =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">s+"</span>, <span class="at">to_lower =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">part =</span> (<span class="fu">row_number</span>() <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">%/%</span> chunk_size, <span class="at">.by =</span> chapter) <span class="sc">|&gt;</span></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">text =</span> <span class="fu">str_c</span>(token, <span class="at">collapse =</span> <span class="st">" "</span>), <span class="at">.by =</span> <span class="fu">c</span>(chapter, part)) <span class="sc">|&gt;</span></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">origin =</span> <span class="fu">str_c</span>(<span class="st">"chapter "</span>, chapter, <span class="st">", part "</span>, part),</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">hash =</span> <span class="fu">map_chr</span>(text, rlang<span class="sc">::</span>hash)) <span class="sc">|&gt;</span></span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(origin, hash, text)</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(fern_chunks)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 852</code></pre>
+</div>
+</div>
+<p>Для базы ragnar нужны три столбца: <code>origin</code> (откуда отрывок), <code>hash</code> (отпечаток текста, по которому ragnar узнает, изменился ли отрывок) и <code>text</code>. Создаем базу в файле, указываем функцию, которая будет считать векторы отрывков, вставляем отрывки и строим индексы для поиска по словам и по векторам. Модель посчитает векторы для всех отрывков — это меньше минуты. Нужна версия <code>{ragnar}</code> не ниже 0.3.0: в более ранних поиск по словам выдает результаты в обратном порядке.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>embed_document <span class="ot">&lt;-</span> \(x) ragnar<span class="sc">::</span><span class="fu">embed_ollama</span>(</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  stringr<span class="sc">::</span><span class="fu">str_c</span>(<span class="st">"title: none | text: "</span>, x), <span class="at">model =</span> <span class="st">"embeddinggemma"</span>)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>store <span class="ot">&lt;-</span> <span class="fu">ragnar_store_create</span>(</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"fern_hollow.duckdb"</span>),   <span class="co"># файл базы</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">embed =</span> embed_document,</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">version =</span> <span class="dv">1</span>,</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>duckdb keeps downloaded extensions and secrets in a temporary directory:
+ℹ /var/folders/2p/dg1cz_rj6svc32z74qclmf4c0000gn/T//RtmpDqFqUP/duckdb
+This is removed when the R session ends.
+• Extensions are re-downloaded each session.
+• Secrets are lost.
+ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
+ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
+ℹ See ?duckdb_storage for details and alternatives.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ragnar_store_insert</span>(store, fern_chunks)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ragnar_store_build_index</span>(store)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Функцию для векторов ragnar сохраняет вместе с базой, поэтому все вызовы в ней написаны с <code>::</code>. Чтобы вернуться к базе позже, сохраните ее не во временную папку, а в свою и откройте командой <code>ragnar_store_connect()</code>.</p>
+<p>Ищем стих Matthew 5:44 (<em>Love your enemies…</em>). Стреттон цитирует его дословно в главе 4, а в главе 10 мисс Энн уговаривает Стивена любить своих врагов и напоминает ему начало этого стиха. Поиск по словам в ragnar — это BM25; полные векторы запросов (768 чисел, с префиксом запроса) передаем в поиск по векторам через <code>query_vector</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>enemies <span class="ot">&lt;-</span> bible <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ref <span class="sc">==</span> <span class="st">"Matthew 5:44"</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>embed_query_full <span class="ot">&lt;-</span> \(x) ragnar<span class="sc">::</span><span class="fu">embed_ollama</span>(</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str_c</span>(<span class="st">"task: search result | query: "</span>, x), <span class="at">model =</span> <span class="st">"embeddinggemma"</span>)[<span class="dv">1</span>, ]</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>show_chunks <span class="ot">&lt;-</span> \(results) results <span class="sc">|&gt;</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">text =</span> <span class="fu">str_trunc</span>(text, <span class="dv">100</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"origin"</span>, <span class="st">"metric_name"</span>, <span class="st">"metric_value"</span>, <span class="st">"text"</span>)))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ragnar_retrieve_bm25</span>(store, enemies<span class="sc">$</span>kjv, <span class="at">top_k =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_chunks</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: duckdb's dbplyr backend needs dbplyr 2.6.0 or later, but dbplyr 2.5.0 is loaded.
+Translations such as `n_distinct()` will fail.
+Install a newer dbplyr and restart R.</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  origin              metric_name metric_value text                             
+  &lt;chr&gt;               &lt;chr&gt;              &lt;dbl&gt; &lt;chr&gt;                            
+1 chapter 4, part 34  bm25                9.35 do good to them that hate you; p…
+2 chapter 4, part 33  bm25                6.86 been familiar enough in his own …
+3 chapter 10, part 35 bm25                6.65 to love our enemies—love which H…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ragnar_retrieve_bm25</span>(store, enemies<span class="sc">$</span>synodal, <span class="at">top_k =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_chunks</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 0 × 4
+# ℹ 4 variables: origin &lt;chr&gt;, metric_name &lt;chr&gt;, metric_value &lt;dbl&gt;,
+#   text &lt;chr&gt;</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ragnar_retrieve_vss</span>(store, enemies<span class="sc">$</span>synodal,</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">query_vector =</span> <span class="fu">embed_query_full</span>(enemies<span class="sc">$</span>synodal),</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">top_k =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_chunks</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 4
+  origin              metric_name     metric_value text                         
+  &lt;chr&gt;               &lt;chr&gt;                  &lt;dbl&gt; &lt;chr&gt;                        
+1 chapter 10, part 35 cosine_distance        0.483 "to love our enemies—love wh…
+2 chapter 16, part 37 cosine_distance        0.493 "and every one that loveth i…
+3 chapter 10, part 37 cosine_distance        0.527 "what reward have ye? do not…
+4 chapter 10, part 39 cosine_distance        0.545 "help you, His Holy Spirit w…
+5 chapter 3, part 34  cosine_distance        0.554 "after a pause. 'Does it say…</code></pre>
+</div>
+</div>
+<p>Поиск по словам по английскому тексту стиха ставит на первые места два соседних отрывка из главы 4: дословная цитата разрезана между ними. По русскому запросу он не находит ничего. Поиск по векторам находит отрывки из сцены в главе 10, где мисс Энн уговаривает Стивена любить врагов, и из молитвы о любви в главе 16 — то есть сцены о том же, о чем стих. Дословной цитаты из главы 4 среди них нет. Помогают ли короткие отрывки ее найти? Проверьте сами в задании 4.</p>
+<p>Функция <code>ragnar_retrieve()</code> объединяет оба поиска: берет лучшие находки по словам и по векторам и убирает повторы.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ragnar_retrieve</span>(store, enemies<span class="sc">$</span>kjv, <span class="at">top_k =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_chunks</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 2
+  origin              text                                                      
+  &lt;chr&gt;               &lt;chr&gt;                                                     
+1 chapter 10, part 35 to love our enemies—love which He only can know of, becau…
+2 chapter 16, part 37 and every one that loveth is born of God, and knoweth God…
+3 chapter 10, part 39 help you, His Holy Spirit will work within you. Only set …
+4 chapter 4, part 34  do good to them that hate you; pray for them that despite…
+5 chapter 4, part 33  been familiar enough in his own mouth a few months ago. B…</code></pre>
+</div>
+</div>
+<p>Так устроено и приложение <a href="https://plato-chat.ru/">«Диалоги с Платоном»</a>: русские переводы диалогов разрезаны на отрывки, их векторы посчитаны той же EmbeddingGemma и хранятся в базе ragnar. Это поиск для чат-бота, или RAG (retrieval-augmented generation, генерация с опорой на найденное). Бот, который «отвечает по документам», делает два шага: сначала находит несколько отрывков, близких к вопросу, а потом передает их языковой модели вместе с вопросом и просит отвечать с опорой на них. Ответ такого бота не может быть лучше поиска: если нужный отрывок не нашелся, модель будет отвечать «от себя».</p>
+</section>
+<section id="что-мы-выяснили" class="level2" data-number="12.10">
+<h2 data-number="12.10" class="anchored" data-anchor-id="что-мы-выяснили"><span class="header-section-number">12.10</span> Что мы выяснили</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Что ищем</th>
+<th>По словам (tf-idf)</th>
+<th>По векторам (EmbeddingGemma)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Дословную цитату</td>
+<td>находит в большинстве случаев</td>
+<td>находит реже: цитата тонет в отрывке</td>
+</tr>
+<tr class="even">
+<td>Пересказ</td>
+<td>находит гораздо реже, чем цитату</td>
+<td>теряет меньше, чем поиск по словам</td>
+</tr>
+<tr class="odd">
+<td>Перевод на другой язык</td>
+<td>не находит</td>
+<td>иногда находит</td>
+</tr>
+<tr class="even">
+<td>Аллюзию, сцену на тот же сюжет</td>
+<td>не находит</td>
+<td>находит вперемешку со сценами на ту же тему</td>
+</tr>
+<tr class="odd">
+<td>«Еще похожие» к отрывку</td>
+<td>чаще всего тот же роман</td>
+<td>еще чаще тот же роман</td>
+</tr>
+</tbody>
+</table>
+<p>Ни один поиск не заменяет чтения: он лишь сокращает число мест, которые нужно прочитать. А чтобы знать, сколько он пропускает, нужен эталон.</p>
+</section>
+<section id="самостоятельная-работа" class="level2" data-number="12.11">
+<h2 data-number="12.11" class="anchored" data-anchor-id="самостоятельная-работа"><span class="header-section-number">12.11</span> Самостоятельная работа</h2>
+<p>Задания не оцениваются; они помогут проверить, как вы поняли код и данные.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Вопрос
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>1. Найдите по векторам десять отрывков, ближайших к началу притчи о пещере из «Государства» Платона в переводе Бенджамина Джоуэтта (1871): <em>Behold! human beings living in a underground den, which has a mouth open towards the light and reaching all along the den; here they have been from their childhood, and have their legs and necks chained so that they cannot move, and can only see before them, being prevented by the chains from turning round their heads.</em> Что в основном нашлось? Подумайте, почему среди находок нет ни одной аллюзии на Платона.</p>
+</div>
+</div>
+<p>Ответ: <select class="webex-select"><option value="blank"></option><option value="">рассуждения о Платоне и его философии</option><option value="answer">подземелья, темницы и узники</option><option value="">сцены в театре</option></select></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Вопрос
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>2. Найдите по векторам шесть отрывков, ближайших к стиху Matthew 5:44 (<em>Love your enemies…</em>) в переводе короля Якова. В двух из них есть короткие цитаты из Нагорной проповеди, которых нет в эталоне. Из каких они романов?</p>
+</div>
+</div>
+<p>Ответ: <select class="webex-select"><option value="blank"></option><option value="answer">White 1885 и Oliphant 1870</option><option value="">Morris 1897 и Reade 1863</option><option value="">Disraeli 1844 и Tupper 1844</option></select></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Вопрос
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>3. Сколько стихов в Синодальном переводе нашли по векторам отрывок с цитатой в первой десятке? Используйте таблицу <code>checks</code>.</p>
+</div>
+</div>
+<p>Ответ: <input class="webex-solveme nospaces" size="2" data-answer="[&quot;18&quot;]"></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Вопрос
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>4. Соберите такую же базу из отрывков по 200 слов (<code>chunk_size &lt;- 200</code>) и повторите поиск по векторам по Синодальному переводу и по пересказу простым английским (<code>enemies$bbe</code>). Есть ли теперь в первой пятерке отрывок с дословной цитатой из главы 4? Помогают ли короткие отрывки найти цитату, или векторы все равно находят прежде всего сцену на ту же тему?</p>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" style="display: none" role="list">
+<div id="ref-robertson2009" class="csl-entry" role="listitem">
+Robertson, S., and Zaragoza, H. 2009. <span>“The Probabilistic Relevance Framework: <span>BM25</span> and Beyond.”</span> <em>Foundations and Trends in Information Retrieval</em> 3 (4): 333–89. <a href="https://doi.org/10.1561/1500000019">https://doi.org/10.1561/1500000019</a>.
+</div>
+<div id="ref-vera2025" class="csl-entry" role="listitem">
+<span class="nocase">Schechter Vera, H., Dua, S., et al.</span> 2025. <em><span>EmbeddingGemma</span>: Powerful and Lightweight Text Representations</em>. <a href="https://arxiv.org/abs/2509.20354">https://arxiv.org/abs/2509.20354</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+
+/* update total correct if #webex-total_correct exists */
+update_total_correct = function() {
+  console.log("webex: update total_correct");
+
+  var t = document.getElementsByClassName("webex-total_correct");
+  for (var i = 0; i < t.length; i++) {
+    p = t[i].parentElement;
+    var correct = p.getElementsByClassName("webex-correct").length;
+    var solvemes = p.getElementsByClassName("webex-solveme").length;
+    var radiogroups = p.getElementsByClassName("webex-radiogroup").length;
+    var selects = p.getElementsByClassName("webex-select").length;
+
+    t[i].innerHTML = correct + " of " + (solvemes + radiogroups + selects) + " correct";
+  }
+}
+
+/* webex-solution button toggling function */
+b_func = function() {
+  console.log("webex: toggle hide");
+
+  var cl = this.parentElement.classList;
+  if (cl.contains('open')) {
+    cl.remove("open");
+  } else {
+    cl.add("open");
+  }
+}
+
+/* check answers */
+check_func = function() {
+  console.log("webex: check answers");
+
+  var cl = this.parentElement.classList;
+  if (cl.contains('unchecked')) {
+    cl.remove("unchecked");
+    this.innerHTML = "Hide Answers";
+  } else {
+    cl.add("unchecked");
+    this.innerHTML = "Show Answers";
+  }
+}
+
+/* function for checking solveme answers */
+solveme_func = function(e) {
+  console.log("webex: check solveme");
+
+  var real_answers = JSON.parse(this.dataset.answer);
+  var my_answer = this.value;
+  var cl = this.classList;
+  if (cl.contains("ignorecase")) {
+    my_answer = my_answer.toLowerCase();
+  }
+  if (cl.contains("nospaces")) {
+    my_answer = my_answer.replace(/ /g, "")
+  }
+
+  if (my_answer == "") {
+    cl.remove("webex-correct");
+    cl.remove("webex-incorrect");
+  } else if (real_answers.includes(my_answer)) {
+    cl.add("webex-correct");
+    cl.remove("webex-incorrect");
+  } else {
+    cl.add("webex-incorrect");
+    cl.remove("webex-correct");
+  }
+
+  // match numeric answers within a specified tolerance
+  if(this.dataset.tol > 0){
+    var tol = JSON.parse(this.dataset.tol);
+    var matches = real_answers.map(x => Math.abs(x - my_answer) < tol)
+    if (matches.reduce((a, b) => a + b, 0) > 0) {
+      cl.add("webex-correct");
+    } else {
+      cl.remove("webex-correct");
+    }
+  }
+
+  // added regex bit
+  if (cl.contains("regex")){
+    answer_regex = RegExp(real_answers.join("|"))
+    if (answer_regex.test(my_answer)) {
+      cl.add("webex-correct");
+    }
+  }
+
+  update_total_correct();
+}
+
+/* function for checking select answers */
+select_func = function(e) {
+  console.log("webex: check select");
+
+  var cl = this.classList
+
+  /* add style */
+  cl.remove("webex-incorrect");
+  cl.remove("webex-correct");
+  if (this.value == "answer") {
+    cl.add("webex-correct");
+  } else if (this.value != "blank") {
+    cl.add("webex-incorrect");
+  }
+
+  update_total_correct();
+}
+
+/* function for checking radiogroups answers */
+radiogroups_func = function(e) {
+  console.log("webex: check radiogroups");
+
+  var checked_button = document.querySelector('input[name=' + this.id + ']:checked');
+  var cl = checked_button.parentElement.classList;
+  var labels = checked_button.parentElement.parentElement.children;
+
+  /* get rid of styles */
+  for (i = 0; i < labels.length; i++) {
+    labels[i].classList.remove("webex-incorrect");
+    labels[i].classList.remove("webex-correct");
+  }
+
+  /* add style */
+  if (checked_button.value == "answer") {
+    cl.add("webex-correct");
+  } else {
+    cl.add("webex-incorrect");
+  }
+
+  update_total_correct();
+}
+
+/* addEventListener, not window.onload: pagedtable.js also uses window.onload,
+   and overwriting it left every paged table (tibble output) blank */
+window.addEventListener("load", function() {
+  console.log("webex onload");
+  /* set up solution buttons */
+  var buttons = document.getElementsByTagName("button");
+
+  for (var i = 0; i < buttons.length; i++) {
+    if (buttons[i].parentElement.classList.contains('webex-solution')) {
+      buttons[i].onclick = b_func;
+    }
+  }
+
+  var check_sections = document.getElementsByClassName("webex-check");
+  console.log("check:", check_sections.length);
+  for (var i = 0; i < check_sections.length; i++) {
+    check_sections[i].classList.add("unchecked");
+
+    let btn = document.createElement("button");
+    btn.innerHTML = "Show Answers";
+    btn.classList.add("webex-check-button");
+    btn.onclick = check_func;
+    check_sections[i].appendChild(btn);
+
+    let spn = document.createElement("span");
+    spn.classList.add("webex-total_correct");
+    check_sections[i].appendChild(spn);
+  }
+
+  /* set up webex-solveme inputs */
+  var solveme = document.getElementsByClassName("webex-solveme");
+
+  for (var i = 0; i < solveme.length; i++) {
+    /* make sure input boxes don't auto-anything */
+    solveme[i].setAttribute("autocomplete","off");
+    solveme[i].setAttribute("autocorrect", "off");
+    solveme[i].setAttribute("autocapitalize", "off");
+    solveme[i].setAttribute("spellcheck", "false");
+    solveme[i].value = "";
+
+    /* adjust answer for ignorecase or nospaces */
+    var cl = solveme[i].classList;
+    var real_answer = solveme[i].dataset.answer;
+    if (cl.contains("ignorecase")) {
+      real_answer = real_answer.toLowerCase();
+    }
+    if (cl.contains("nospaces")) {
+      real_answer = real_answer.replace(/ /g, "");
+    }
+    solveme[i].dataset.answer = real_answer;
+
+    /* attach checking function */
+    solveme[i].onkeyup = solveme_func;
+    solveme[i].onchange = solveme_func;
+
+    solveme[i].insertAdjacentHTML("afterend", " <span class='webex-icon'></span>")
+  }
+
+  /* set up radiogroups */
+  var radiogroups = document.getElementsByClassName("webex-radiogroup");
+  for (var i = 0; i < radiogroups.length; i++) {
+    radiogroups[i].onchange = radiogroups_func;
+  }
+
+  /* set up selects */
+  var selects = document.getElementsByClassName("webex-select");
+  for (var i = 0; i < selects.length; i++) {
+    selects[i].onchange = select_func;
+    selects[i].insertAdjacentHTML("afterend", " <span class='webex-icon'></span>")
+  }
+
+  update_total_correct();
+});
+
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Скопировано");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Скопировано");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./embed.html" class="pagination-link" aria-label="Векторные представления слов">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Векторные представления слов</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./sentiment.html" class="pagination-link" aria-label="Эмоциональная тональность">
+        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Эмоциональная тональность</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
