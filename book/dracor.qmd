@@ -304,10 +304,11 @@ $$C_e(v_i)=\frac{1}{\lambda}\sum_{j=1}^{n}a_{ij} C_e(v_j),$$
 
 ```{r}
 eigen <- eigen_centrality(godunov)$vector
+# eigen_centrality(godunov, weights = NA) без учета веса ребер
 
 eigen |> 
   sort() |> 
-  tail()
+  tail(6)
 ```
 
 Теперь мы можем перейти к характеристике графа в целом.

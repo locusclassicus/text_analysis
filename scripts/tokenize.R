@@ -59,7 +59,7 @@ small |>
   unnest_tokens(sentence, text, token = "sentences")
 
 small |>
-  unnest_tokens(bigram, text, token = "ngrams", n = 2)
+  unnest_tokens(bigram, text, token = "ngrams", n = 3)
 
 # Правила токенизатора
 tricky <- tibble(text = "Harry's owl can't read a well-known book.")
@@ -114,8 +114,8 @@ content_counts |>
 # ------------------------------------------------------------
 
 # Скачать один раз (файл появится в рабочей папке):
-# udpipe_download_model(language = "english-ewt")
 
+udpipe_download_model(language = "english-ewt")
 english_ewt <- udpipe_load_model(file = "english-ewt-ud-2.5-191206.udpipe")
 
 
@@ -202,6 +202,10 @@ annotated_words |>
   filter(upos == "NOUN") |>
   count(lemma, sort = TRUE) |>
   slice_head(n = 10)
+
+professor_tbl <- annotated_words |> 
+  filter(lemma == "professor" | token == "professor")
+
 
 
 # ------------------------------------------------------------
@@ -349,6 +353,9 @@ chapters_tfidf |>
   scale_x_reordered() +
   coord_flip() +
   theme_light()
+
+cats <- words |> 
+  filter(word == "cat")
 
 
 # ------------------------------------------------------------
