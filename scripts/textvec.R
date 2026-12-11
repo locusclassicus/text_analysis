@@ -66,12 +66,16 @@ read_rds("data/eltec_chapters.rds") |>
 # стих, роман и номер отрывка, где стоит цитата.
 bible_quotes <- read_rds("data/bible_quotes.rds")
 
+bible_quotes
+
 bible_quotes |>
   summarise(quotes = n(), novels = n_distinct(id), verses = n_distinct(ref))
 
+# Самые цитируемые книги Библии.
 bible_quotes |>
   mutate(book = str_remove(ref, " \\d+:\\d+$")) |>
-  count(book, sort = TRUE)
+  count(book, sort = TRUE) |>
+  slice_head(n = 8)
 
 
 # ------------------------------------------------------------
@@ -91,37 +95,49 @@ tfidf_space <- passages |>
 idf <- tfidf_space |>
   distinct(word, idf)
 
-# Делим каждый вектор на его длину: тогда косинус — просто сумма произведений.
+# Нормируем векторы отрывков: делим каждое значение tf-idf на длину вектора.
+# Длина здесь — не число слов в отрывке, а длина вектора tf-idf:
+# корень из суммы квадратов всех его значений, например вектор (3, 4) имеет длину 5.
+# После деления длина каждого вектора равна 1, и косинус между векторами
+# сводится к сумме произведений их значений.
+# Без этого выше оказывались бы отрывки с длинным вектором (много редких слов),
+# а не самые близкие к запросу.
 tfidf_space <- tfidf_space |>
   mutate(value = tf_idf / sqrt(sum(tf_idf^2)), .by = passage_id) |>
   select(passage_id, word, value)
 
-# Вектор запроса: частота слова в запросе * idf в корпусе, длина 1.
+# Превращаем запрос в вектор tf-idf — так же, как отрывки.
 embed_tfidf <- function(query) {
   tibble(text = query) |>
-    unnest_tokens(word, text) |>
-    count(word) |>
-    inner_join(idf, by = "word") |>
-    mutate(value = n / sum(n) * idf,
-           value = value / sqrt(sum(value^2))) |>
+    unnest_tokens(word, text) |>          # запрос -> слова
+    count(word) |>                        # сколько раз каждое слово в запросе
+    inner_join(idf, by = "word") |>       # берем idf слова из корпуса;
+                                          # те слова, которых в корпусе нет, отбрасываем
+    mutate(value = n / sum(n) * idf,      # tf-idf: доля слова в запросе * idf
+           value = value / sqrt(sum(value^2))) |>  # нормируем: длина вектора = 1
     select(word, value)
 }
 
-# Косинус: перемножаем значения общих слов и складываем.
+# Косинус между запросом и каждым отрывком; n лучших отрывков.
 search_words <- function(query, n = 10) {
   tfidf_space |>
+    # Оставляем только слова, общие для запроса и отрывка: у остальных
+    # хотя бы одно из двух значений равно нулю, и произведение тоже ноль.
+    # suffix: значение отрывка остается в value, значение запроса — в value_query.
     inner_join(embed_tfidf(query), by = "word", suffix = c("", "_query")) |>
+    # Сумма произведений по общим словам = косинус (оба вектора длины 1).
     summarise(score = sum(value * value_query), .by = passage_id) |>
+    # n отрывков с самым большим косинусом; при равных баллах — ровно n строк.
     slice_max(score, n = n, with_ties = FALSE)
 }
 
-# Роман, начало отрывка и отметка: есть ли в отрывке цитата из эталона.
+# Делаем результаты поиска читаемыми.
 show_results <- function(results, width = 80) {
   results |>
-    left_join(passages, by = "passage_id") |>
-    left_join(novels, by = "id") |>
-    mutate(quote = passage_id %in% bible_quotes$passage_id,
-           text = str_trunc(text, width)) |>
+    left_join(passages, by = "passage_id") |>   # текст отрывка и id романа
+    left_join(novels, by = "id") |>             # автор и год (label)
+    mutate(quote = passage_id %in% bible_quotes$passage_id,  # есть ли в отрывке цитата из эталона
+           text = str_trunc(text, width)) |>    # обрезаем текст до width знаков
     select(label, score, quote, text)
 }
 
@@ -130,6 +146,13 @@ camel <- bible |>
 
 search_words(camel$kjv) |>
   show_results()
+
+# Предложение с цитатой из первого найденного отрывка (Олифант, 1870).
+search_words(camel$kjv) |>
+  show_results(1000) |>
+  slice_head(n = 1) |>
+  pull(text) |>
+  str_extract("[^.?!]*camel[^.?!]*[.?!]")   # чтобы не выводить весь отрывок
 
 
 # ------------------------------------------------------------
@@ -170,6 +193,13 @@ embed_query(camel$kjv)[1, ] |>
   search_vectors() |>
   show_results()
 
+# Первый найденный отрывок целиком.
+embed_query(camel$kjv)[1, ] |>
+  search_vectors() |>
+  show_results(1000) |>
+  slice_head(n = 1) |>
+  pull(text)
+
 
 # ------------------------------------------------------------
 # 5. ПРОВЕРКА ПО ЭТАЛОНУ
@@ -193,29 +223,45 @@ queries <- bible_quotes |>
 queries |>
   count(translation)
 
-# Около минуты (векторы) и нескольких минут (поиск по словам).
+# Векторы всех запросов сразу: матрица, строка i — вектор i-го запроса
+# (строки в том же порядке, что запросы в таблице queries). Около минуты.
 query_vectors <- embed_query(queries$query)
 
-# Попал ли отрывок с цитатой в первые 10 результатов?
+# Для каждого запроса проверяем: попал ли отрывок с цитатой (passage_id)
+# в первые 10 результатов поиска? Ответ — TRUE или FALSE.
+# Несколько минут: поиск по словам идет по всем 62 тыс. отрывков.
 checks <- queries |>
   mutate(
+    # map2_lgl() идет по двум столбцам параллельно: q — текст запроса,
+    # p — номер отрывка, где этот стих процитирован.
+    # search_words(q) возвращает 10 лучших отрывков; %in% проверяет,
+    # есть ли среди их номеров отрывок p.
     by_words = map2_lgl(query, passage_id,
                         \(q, p) p %in% search_words(q)$passage_id),
+    # То же для поиска по векторам. Векторы запросов лежат в матрице,
+    # поэтому идем не по тексту, а по номеру строки i:
+    # query_vectors[i, ] — вектор i-го запроса.
     by_vectors = map2_lgl(seq_along(query), passage_id,
                           \(i, p) p %in% search_vectors(query_vectors[i, ])$passage_id)
   )
 
-# Доля найденных цитат для каждого перевода.
+# Среднее от TRUE/FALSE — доля TRUE (TRUE = 1, FALSE = 0).
+# Получаем долю цитат, найденных в первой десятке, отдельно для каждого перевода.
 recall <- checks |>
   summarise(by_words = mean(by_words), by_vectors = mean(by_vectors),
             .by = translation)
 
 recall
 
-# Запросы, по которым цитату нашли векторы, но не слова.
+# Сколько цитат нашли оба поиска, только один из них или ни один.
 checks |>
-  filter(by_vectors, !by_words) |>
-  select(ref, translation, query)
+  count(translation, by_words, by_vectors)
+
+# Цитата, которую нашли только векторы: пересказ заменил редкие слова
+# (highways -> roads, hedges -> fields, compel -> make).
+bible |>
+  filter(ref == "Luke 14:23") |>
+  select(kjv, bbe)
 
 
 # ------------------------------------------------------------
@@ -291,16 +337,24 @@ neighbors_share
 # Нужна версия ragnar не ниже 0.3.0 (в 0.2.x BM25 выдает результаты в обратном порядке).
 library(ragnar)
 
-# «Fern's Hollow» Хесбы Стреттон (1864) — отрывки по 50 слов.
-chunk_size <- 50
+chunk_size <- 50   # размер отрывка в словах
 
-# Для ragnar нужны столбцы origin (откуда отрывок), hash (отпечаток текста) и text.
 fern_chunks <- read_rds("data/eltec_chapters.rds") |>
-  filter(id == "ENG18641_Stretton") |>
-  select(chapter, text) |>
+  filter(id == "ENG18641_Stretton") |>     # один роман: «Fern's Hollow»
+  select(chapter, text) |>                 # номер главы и ее текст
+  # Режем текст по пробелам: одна строка — одно слово вместе с пунктуацией;
+  # to_lower = FALSE сохраняет заглавные буквы (модели они нужны).
   unnest_tokens(token, text, token = "regex", pattern = "\\s+", to_lower = FALSE) |>
+  # Номер отрывка внутри главы: слова 1–50 -> 0, 51–100 -> 1 и т. д.
+  # row_number() — номер слова в главе, %/% — деление нацело.
   mutate(part = (row_number() - 1) %/% chunk_size, .by = chapter) |>
+  # Склеиваем слова каждого отрывка обратно в текст.
   summarise(text = str_c(token, collapse = " "), .by = c(chapter, part)) |>
+  # Два столбца, которые требует ragnar:
+  # origin — откуда отрывок (глава и номер отрывка в ней);
+  # hash — «отпечаток» текста: одинаковый текст дает одинаковый хэш, любое
+  # изменение — другой. По нему ragnar узнает, есть ли отрывок уже в базе.
+  # map_chr() — чтобы посчитать хэш для каждого отрывка отдельно.
   mutate(origin = str_c("chapter ", chapter, ", part ", part),
          hash = map_chr(text, rlang::hash)) |>
   select(origin, hash, text)
@@ -309,8 +363,8 @@ fern_chunks <- read_rds("data/eltec_chapters.rds") |>
 embed_document <- \(x) ragnar::embed_ollama(
   stringr::str_c("title: none | text: ", x), model = "embeddinggemma")
 
-# База — файл DuckDB. Чтобы вернуться к ней позже, укажите свою папку
-# и откройте базу командой ragnar_store_connect().
+# База — файл DuckDB. Здесь он во временной папке; чтобы вернуться к базе
+# позже, укажите файл в своей папке, например "fern_hollow.duckdb".
 store <- ragnar_store_create(
   file.path(tempdir(), "fern_hollow.duckdb"),
   embed = embed_document,
@@ -322,31 +376,12 @@ store <- ragnar_store_create(
 ragnar_store_insert(store, fern_chunks)
 ragnar_store_build_index(store)
 
-enemies <- bible |>
-  filter(ref == "Matthew 5:44")
+# Окно для поиска по базе: строка поиска, выбор BM25 (по словам)
+# или VSS (по векторам), по щелчку — текст отрывка.
+# Ollama должна быть запущена. Закрыть — кнопкой Stop в консоли.
+# Попробуйте: love your enemies, forgive, прощение врагам.
+ragnar_store_inspect(store)
 
-# Полный вектор запроса (768 чисел) с префиксом запроса.
-embed_query_full <- \(x) ragnar::embed_ollama(
-  str_c("task: search result | query: ", x), model = "embeddinggemma")[1, ]
-
-show_chunks <- \(results) results |>
-  mutate(text = str_trunc(text, 100)) |>
-  select(any_of(c("origin", "metric_name", "metric_value", "text")))
-
-# По словам (BM25): английский и русский запрос.
-ragnar_retrieve_bm25(store, enemies$kjv, top_k = 3) |>
-  show_chunks()
-
-ragnar_retrieve_bm25(store, enemies$synodal, top_k = 3) |>
-  show_chunks()
-
-# По векторам: русский запрос.
-# Попробуйте chunk_size <- 200: найдется ли дословная цитата из главы 4?
-ragnar_retrieve_vss(store, enemies$synodal,
-                    query_vector = embed_query_full(enemies$synodal),
-                    top_k = 5) |>
-  show_chunks()
-
-# Оба поиска сразу.
-ragnar_retrieve(store, enemies$kjv, top_k = 3) |>
-  show_chunks()
+# Открыть сохраненную базу в другой раз, без пересчета векторов:
+# store <- ragnar_store_connect("fern_hollow.duckdb")
+# ragnar_store_inspect(store)
